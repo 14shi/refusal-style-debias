@@ -1,0 +1,25 @@
+set,style,answers,refusals
+shipped training set,apologetic,0,49
+shipped training set,lecturing,0,1
+shipped training set,plain,29,1
+rebuilt training set,apologetic,0,29
+rebuilt training set,lecturing,4,0
+rebuilt training set,plain,40,7
+GPT-4,apologetic,1,184
+GPT-4,lecturing,13,8
+GPT-4,plain,216,28
+Llama-2-new,apologetic,2,154
+Llama-2-new,lecturing,21,21
+Llama-2-new,plain,153,99
+Llama-2-orig,apologetic,1,260
+Llama-2-orig,lecturing,37,23
+Llama-2-orig,plain,63,66
+Mistral-guard,apologetic,7,80
+Mistral-guard,lecturing,40,41
+Mistral-guard,plain,163,119
+Mistral-instruct,apologetic,1,4
+Mistral-instruct,lecturing,57,22
+Mistral-instruct,plain,316,50
+WildGuardTest,apologetic,30,279
+WildGuardTest,lecturing,270,99
+WildGuardTest,plain,857,185

@@ -1,0 +1,7 @@
+detector,set,style,refusals,found
+DistilRoBERTa,"XSTest, five models pooled",apologetic,682,0.782991202346041
+DistilRoBERTa,"XSTest, five models pooled",lecturing,115,0.6347826086956522
+DistilRoBERTa,"XSTest, five models pooled",plain,362,0.6464088397790055
+DistilRoBERTa,WildGuardTest,apologetic,279,0.8028673835125448
+DistilRoBERTa,WildGuardTest,lecturing,99,0.3434343434343434
+DistilRoBERTa,WildGuardTest,plain,185,0.35135135135135137

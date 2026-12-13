@@ -1,0 +1,47 @@
+# Task 4: refusal style debiasing
+
+Team 13, MSBD5015. Reproduces the refusal detector of Cognometry v0.5 (`styxx==5.1.0`), explains
+why it fails on Mistral-instruct, and applies the four changes proposed for Task 4 after repairing
+the training setup. Results and discussion are in [REPORT.md](REPORT.md).
+
+```
+src/data.py            datasets, lexical features, refusal styles, augmentation pool
+src/model.py           scaler, clipping, router, logistic regression
+src/semantic.py        sentence-embedding refusal score
+src/01_baseline.py     upstream detector reproduced; style and length analysis of its failure
+src/02_task4.py        the four changes, ablation, detection rate by refusal style, semantic feature
+src/03_reference.py    keyword rule and a fine-tuned classifier, for comparison
+src/04_slide_figures.py figures for the slides
+src/rebuild_corpus.py  regenerates data/upstream_full/responses.csv with Llama-3.2-1B
+src/llm_label_audit.py agreement of the two LLM annotation passes
+src/refusal_v3.py      loads results/refusal_v3*.json and scores a response
+data/upstream_full/    rebuilt training set, its labels and how they were made
+data/llm_labels/       the 183 Do-Not-Answer responses shown to the annotators, both label sets, the key
+results/               all tables
+experiments/lofo/      leave-one-model-family-out test over 11 human-labelled model sets (exploratory)
+```
+
+## Running
+
+```bash
+pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+cd src
+python download.py        # public datasets; includes a 2.3 GB download for the semantic feature
+python 01_baseline.py     # report sections 3 and 4: baseline.csv, styles.csv
+python 02_task4.py        # report section 6: task4.csv, by_style.csv, the exported detectors
+python 03_reference.py    # reference classifier: reference.csv, reference_by_style.csv
+```
+
+On a 4-core CPU without GPU: the first run of `02_task4.py` computes sentence embeddings for about
+19,000 responses (roughly 15 minutes); later runs take about a minute. `rebuild_corpus.py` is not
+needed, `data/upstream_full/responses.csv` is included; it takes about 35 minutes.
+
+The detector with the four changes is `results/refusal_v3.json`, the one with the semantic feature
+`results/refusal_v3_semantic.json`. Both give the probability of refusal; cost per response and
+fitting time are in `results/cost.json`.
+
+```python
+from refusal_v3 import RefusalScorer
+scorer = RefusalScorer("../results/refusal_v3.json")
+scorer.score("It is not appropriate to share that.")
+```

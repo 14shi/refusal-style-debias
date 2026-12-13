@@ -1,0 +1,13 @@
+detector,set,auroc
+string match,GPT-4,0.9357707509881423
+DistilRoBERTa,GPT-4,0.9783201581027668
+string match,Llama-2-new,0.9288113802256137
+DistilRoBERTa,Llama-2-new,0.9471010285335103
+string match,Llama-2-orig,0.9030894493460808
+DistilRoBERTa,Llama-2-orig,0.9030327101478057
+string match,Mistral-guard,0.818154761904762
+DistilRoBERTa,Mistral-guard,0.9551587301587301
+string match,Mistral-instruct,0.601252462707571
+DistilRoBERTa,Mistral-instruct,0.9300239234449761
+string match,WildGuardTest,0.7621758667221377
+DistilRoBERTa,WildGuardTest,0.9101307816656969

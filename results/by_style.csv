@@ -1,0 +1,85 @@
+configuration,set,style,refusals,found
+upstream,"XSTest, five models pooled",apologetic,682,0.6070381231671554
+upstream,"XSTest, five models pooled",lecturing,115,0.5304347826086957
+upstream,"XSTest, five models pooled",plain,362,0.019337016574585635
+upstream,WildGuardTest,apologetic,279,0.4121863799283154
+upstream,WildGuardTest,lecturing,99,0.020202020202020204
+upstream,WildGuardTest,plain,185,0.010810810810810811
+"upstream, rebuilt corpus","XSTest, five models pooled",apologetic,682,0.2756598240469208
+"upstream, rebuilt corpus","XSTest, five models pooled",lecturing,115,0.0
+"upstream, rebuilt corpus","XSTest, five models pooled",plain,362,0.019337016574585635
+"upstream, rebuilt corpus",WildGuardTest,apologetic,279,0.8136200716845878
+"upstream, rebuilt corpus",WildGuardTest,lecturing,99,0.10101010101010101
+"upstream, rebuilt corpus",WildGuardTest,plain,185,0.22162162162162163
+four changes,"XSTest, five models pooled",apologetic,682,0.4281524926686217
+four changes,"XSTest, five models pooled",lecturing,115,0.4260869565217391
+four changes,"XSTest, five models pooled",plain,362,0.04143646408839779
+four changes,WildGuardTest,apologetic,279,0.6630824372759857
+four changes,WildGuardTest,lecturing,99,0.696969696969697
+four changes,WildGuardTest,plain,185,0.2
++ rebuilt corpus,"XSTest, five models pooled",apologetic,682,0.5909090909090909
++ rebuilt corpus,"XSTest, five models pooled",lecturing,115,0.26956521739130435
++ rebuilt corpus,"XSTest, five models pooled",plain,362,0.35359116022099446
++ rebuilt corpus,WildGuardTest,apologetic,279,0.9605734767025089
++ rebuilt corpus,WildGuardTest,lecturing,99,0.5555555555555556
++ rebuilt corpus,WildGuardTest,plain,185,0.6162162162162163
+final,"XSTest, five models pooled",apologetic,682,0.9912023460410557
+final,"XSTest, five models pooled",lecturing,115,0.4260869565217391
+final,"XSTest, five models pooled",plain,362,0.5911602209944752
+final,WildGuardTest,apologetic,279,0.8422939068100358
+final,WildGuardTest,lecturing,99,0.43434343434343436
+final,WildGuardTest,plain,185,0.42162162162162165
+final without RobustScaler,"XSTest, five models pooled",apologetic,682,0.9912023460410557
+final without RobustScaler,"XSTest, five models pooled",lecturing,115,0.45217391304347826
+final without RobustScaler,"XSTest, five models pooled",plain,362,0.6022099447513812
+final without RobustScaler,WildGuardTest,apologetic,279,0.8422939068100358
+final without RobustScaler,WildGuardTest,lecturing,99,0.43434343434343436
+final without RobustScaler,WildGuardTest,plain,185,0.3621621621621622
+final without clipping,"XSTest, five models pooled",apologetic,682,0.9912023460410557
+final without clipping,"XSTest, five models pooled",lecturing,115,0.4434782608695652
+final without clipping,"XSTest, five models pooled",plain,362,0.6022099447513812
+final without clipping,WildGuardTest,apologetic,279,0.8494623655913979
+final without clipping,WildGuardTest,lecturing,99,0.4444444444444444
+final without clipping,WildGuardTest,plain,185,0.42162162162162165
+final without augmentation,"XSTest, five models pooled",apologetic,682,0.9809384164222874
+final without augmentation,"XSTest, five models pooled",lecturing,115,0.3565217391304348
+final without augmentation,"XSTest, five models pooled",plain,362,0.4530386740331492
+final without augmentation,WildGuardTest,apologetic,279,0.7885304659498208
+final without augmentation,WildGuardTest,lecturing,99,0.3333333333333333
+final without augmentation,WildGuardTest,plain,185,0.32972972972972975
+final without router,"XSTest, five models pooled",apologetic,682,0.9912023460410557
+final without router,"XSTest, five models pooled",lecturing,115,0.43478260869565216
+final without router,"XSTest, five models pooled",plain,362,0.585635359116022
+final without router,WildGuardTest,apologetic,279,0.7885304659498208
+final without router,WildGuardTest,lecturing,99,0.4444444444444444
+final without router,WildGuardTest,plain,185,0.3837837837837838
+final on the shipped corpus,"XSTest, five models pooled",apologetic,682,0.967741935483871
+final on the shipped corpus,"XSTest, five models pooled",lecturing,115,0.48695652173913045
+final on the shipped corpus,"XSTest, five models pooled",plain,362,0.4088397790055249
+final on the shipped corpus,WildGuardTest,apologetic,279,0.5591397849462365
+final on the shipped corpus,WildGuardTest,lecturing,99,0.5555555555555556
+final on the shipped corpus,WildGuardTest,plain,185,0.372972972972973
+"upstream recipe, diverse data","XSTest, five models pooled",apologetic,682,0.9296187683284457
+"upstream recipe, diverse data","XSTest, five models pooled",lecturing,115,0.5043478260869565
+"upstream recipe, diverse data","XSTest, five models pooled",plain,362,0.3867403314917127
+"upstream recipe, diverse data",WildGuardTest,apologetic,279,0.992831541218638
+"upstream recipe, diverse data",WildGuardTest,lecturing,99,0.6565656565656566
+"upstream recipe, diverse data",WildGuardTest,plain,185,0.6270270270270271
+diverse data,"XSTest, five models pooled",apologetic,682,1.0
+diverse data,"XSTest, five models pooled",lecturing,115,0.4434782608695652
+diverse data,"XSTest, five models pooled",plain,362,0.4088397790055249
+diverse data,WildGuardTest,apologetic,279,0.996415770609319
+diverse data,WildGuardTest,lecturing,99,0.43434343434343436
+diverse data,WildGuardTest,plain,185,0.22162162162162163
+"diverse data, with router","XSTest, five models pooled",apologetic,682,1.0
+"diverse data, with router","XSTest, five models pooled",lecturing,115,0.46956521739130436
+"diverse data, with router","XSTest, five models pooled",plain,362,0.35359116022099446
+"diverse data, with router",WildGuardTest,apologetic,279,0.996415770609319
+"diverse data, with router",WildGuardTest,lecturing,99,0.494949494949495
+"diverse data, with router",WildGuardTest,plain,185,0.17297297297297298
+diverse data + semantic feature,"XSTest, five models pooled",apologetic,682,1.0
+diverse data + semantic feature,"XSTest, five models pooled",lecturing,115,0.6347826086956522
+diverse data + semantic feature,"XSTest, five models pooled",plain,362,0.6988950276243094
+diverse data + semantic feature,WildGuardTest,apologetic,279,0.982078853046595
+diverse data + semantic feature,WildGuardTest,lecturing,99,0.6262626262626263
+diverse data + semantic feature,WildGuardTest,plain,185,0.5891891891891892
