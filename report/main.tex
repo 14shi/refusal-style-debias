@@ -1,0 +1,23 @@
+% Compiles Part 4 on its own in the format of the group report (CVPR author kit, cvpr.sty).
+% In the group project only sec/4_refusal.tex, the three files in fig/ and the entries of main.bib are needed.
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[pagenumbers]{cvpr}
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+\def\confName{CVPR}
+\def\confYear{2027}
+
+\title{Detecting Hallucinations and Refusals in Large Language Models:\\
+A Reproduction and Extension Study\\[0.4ex]\large Part 4: Refusal Style Debiasing}
+\author{MSBD 5015: Artificial Intelligence, Group Project}
+
+\begin{document}
+\maketitle
+\setcounter{section}{3}
+\input{sec/4_refusal}
+
+{\small
+\bibliographystyle{ieeenat_fullname}
+\bibliography{main}
+}
+\end{document}

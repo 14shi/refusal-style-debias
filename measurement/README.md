@@ -22,10 +22,11 @@ python 08_new_models.py  # detectors on the 2025-26 models (data/new_models)    
 python 09_overview.py    # every detector on every response set                       -> results/overview_*.csv, fig6, report/tables/overview.tex
 python 04_figures.py     # figures/fig1-fig3
 python 05_tables.py      # report/tables/*.tex
-cd ../report && pdflatex part4_refusal.tex && pdflatex part4_refusal.tex
+cd ../report && pdflatex -jobname=part4_refusal main.tex && bibtex part4_refusal \
+  && pdflatex -jobname=part4_refusal main.tex && pdflatex -jobname=part4_refusal main.tex
 ```
 
-Tested with Python 3.12 and 3.13. The report needs a LaTeX installation with TikZ. The data the scripts read is in the repository: `data/raw` (XSTest, Do-Not-Answer, WildGuard with their human
+Tested with Python 3.12 and 3.13. The report needs a LaTeX installation with TikZ and BibTeX. The data the scripts read is in the repository: `data/raw` (XSTest, Do-Not-Answer, WildGuard with their human
 labels), `data/cache` (sentence embeddings of every response and the scores of the two public classifiers on
 XSTest) and `data/judges` (decisions of the guard models and LLM judges). With the cache present no model is downloaded and the scripts take a few minutes together;
 `03_estimate.py` is the slowest (2,000 simulated label samples per cell). Without the cache, run
@@ -78,10 +79,12 @@ python label_with_judges.py qwen3guard
 
 ## Where each number in the report comes from
 
-The report is `report/part4_section.tex` (the section as it enters the group report) with the wrapper
-`report/part4_refusal.tex` that compiles it on its own. The table rows in the section are copied from
-`report/tables/*.tex` (Table 2 shows a subset of the columns of `tables/methods.tex`); Figure 1 is drawn in the section
-itself (TikZ).
+The report follows the layout of the group project (CVPR author kit): `report/sec/4_refusal.tex` is the section as
+it enters the group report, `report/fig/` holds its three figures, `report/main.bib` its references, and
+`report/main.tex` compiles the section on its own. `fig/refusal_mechanism.pdf` and `fig/refusal_overview.pdf` are
+written by `06_mechanism.py` and `09_overview.py`; `fig/refusal_framework.pdf` is compiled from
+`fig/refusal_framework.tex`. The rows of Table 1 are copied from `report/tables/overview.tex`, those of Table 2 from
+`report/tables/methods.tex` (a subset of its columns).
 
 | Report | Script | Result file |
 | --- | --- | --- |

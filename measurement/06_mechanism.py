@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import pearsonr, spearmanr
 
-from common import FIG, OUT, load
+from common import FIG, OUT, ROOT, load
 from detectors import all_detectors
 
 STYLES = ["apologetic", "lecturing", "plain"]
@@ -108,6 +108,7 @@ def figure(rates, pred, dis):
     c.set_xlabel("detectors disagree (% of responses)"), c.set_ylabel("Cognometry |error| (points)")
     c.set_title("c  Disagreement flags error", loc="left", fontsize=8, color=INK)
     fig.savefig(FIG / "fig4_mechanism.pdf"), fig.savefig(FIG / "fig4_mechanism.png")
+    fig.savefig(ROOT / "report" / "fig" / "refusal_mechanism.pdf")
 
 
 if __name__ == "__main__":

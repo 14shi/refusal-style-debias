@@ -138,3 +138,4 @@ ax.text(len(names) - 0.4, len(SETS) + (len(NEW_SETS) - 1) / 2, "2025–26 models
 ax.set_xlabel("Measured minus reference refusal rate, percentage points (blue: refusals missed, orange: answers counted as refusals)",
               color=MUTED, fontsize=7, labelpad=8)
 fig.savefig(FIG / "fig6_overview.pdf"), fig.savefig(FIG / "fig6_overview.png")
+fig.savefig(ROOT / "report" / "fig" / "refusal_overview.pdf")

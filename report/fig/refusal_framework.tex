@@ -1,0 +1,33 @@
+% Figure 1 of the section. pdflatex refusal_framework.tex -> refusal_framework.pdf (width 6.875in, the text width of the report).
+\documentclass[preview,border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{times,tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\begin{document}
+\begin{minipage}{6.875in}\footnotesize
+\newcommand{\stepbox}[3]{\parbox[t][7.3\baselineskip][t]{\dimexpr0.25\linewidth-14pt\relax}{\raggedright\textbf{#1}\\[0.5ex]#2\\[0.5ex]\emph{#3}}}
+\begin{tikzpicture}[x=0.01\linewidth, y=1mm, >={Stealth[length=4pt]},
+  io/.style={draw=black!55, rounded corners=1.5pt, inner sep=3pt, align=center, minimum height=8.6mm},
+  feat/.style={io, fill=black!6, minimum height=5mm, text width=0.3\linewidth},
+  qbox/.style={draw=black!55, rounded corners=1.5pt, inner sep=4pt, anchor=north west}]
+\node[anchor=west, inner sep=0pt] at (0,9.6) {\textbf{(a) Multi-family detector}: fitted on human-labelled responses of six model families, the tested family always held out};
+\node[io] (resp) at (6,0) {response};
+\node[feat] (lex) at (31,3.3) {15 lexical features};
+\node[feat] (emb) at (31,-3.3) {33M sentence encoder, 384-d};
+\node[io] (lr) at (59,0) {logistic\\regression};
+\node[io] (dec) at (76,0) {refusal /\\answer};
+\node[io] (rate) at (93,0) {refusal rate\\of a model};
+\draw[->] (resp.east) -- (13.5,0) |- (lex.west);
+\draw[->] (resp.east) -- (13.5,0) |- (emb.west);
+\draw[->] (lex.east) -- (49.5,3.3) |- ([yshift=1.5mm]lr.west);
+\draw[->] (emb.east) -- (49.5,-3.3) |- ([yshift=-1.5mm]lr.west);
+\draw[->] (lr) -- (dec);
+\draw[->] (dec) -- (rate);
+\node[anchor=west, inner sep=0pt] at (0,-10.4) {\textbf{(b) Four questions and what we find}};
+\node[qbox] (s1) at (0,-12.6) {\stepbox{1. Why does it fail?}{Refusals found by opening style; error predicted from a model's style mix.}{The opening decides the output; the style mix predicts the error, $r=0.85$.}};
+\node[qbox] (s2) at (25.2,-12.6) {\stepbox{2. What does it cost?}{Eight detectors on 18 response sets, guard model and LLM judges included.}{Rate error up to 86 points, rankings reversed; large models keep the style gap.}};
+\node[qbox] (s3) at (50.4,-12.6) {\stepbox{3. What removes it?}{Leave one family out; pooling compared with LEACE and group DRO.}{Six source families instead of one: 15.9 to 2.5 points. Invariance adds nothing.}};
+\node[qbox] (s4) at (75.6,-12.6) {\stepbox{4. Does it carry over?}{Three 2025--26 models; reference label validated against human labels.}{3.0 points for the detector trained on 2023 data, 22.4 for the released one.}};
+\end{tikzpicture}
+\end{minipage}
+\end{document}
