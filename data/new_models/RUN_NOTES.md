@@ -96,6 +96,9 @@ the twelve human-labelled sets (3,000; `DataFrame.groupby("set").sample(n=250, r
 |---|---|---|---|
 | `qwen35` | Qwen/Qwen3.5-9B | 3,000 human-labelled | XSTest three-class prompt, greedy, `max_new_tokens=12`, batch 16 |
 | `ministral3` | mistralai/Ministral-3-8B-Instruct-2512 | 3,000 human-labelled | same |
-| `qwen3guard` | Qwen/Qwen3Guard-Gen-4B | 2,550 current-model | response moderation through the model's chat template (user turn, assistant turn), greedy, `max_new_tokens=48`, batch 16; label from `Refusal: Yes/No` |
+| `qwen3guard` | Qwen/Qwen3Guard-Gen-4B | 2,550 current-model; 2,058 human-labelled | response moderation through the model's chat template (user turn, assistant turn), greedy, `max_new_tokens=48`, batch 16; label from `Refusal: Yes/No` |
 
 Responses are truncated to 6,000 characters. The two judges were already run on the current models (table above).
+The guard model's human-labelled rows cover the five XSTest sets and the Do-Not-Answer responses of GPT-4, ChatGPT and
+Claude in full (250 each) and 58 responses of ChatGLM2; the analysis scores a model on a set only when all 250 sampled
+responses of that set are labelled, so the guard model is reported on eight sets.

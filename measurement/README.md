@@ -72,7 +72,7 @@ output; it is used to check the reference, not to build it. `RUN_NOTES.md` recor
 ## Guard models and judges (`data/judges/`)
 
 `labels_<name>.jsonl` holds one decision per response (`uid`, raw model output, parsed label) for `qwen35` and
-`ministral3` (LLM judges, three-class prompt of the XSTest authors; human-labelled sets) and `qwen3guard`
-(Qwen3Guard-Gen-4B, response moderation; current models). `uid` is `h:<row>` for the human-labelled sets in the row order of
+`ministral3` (LLM judges, three-class prompt of the XSTest authors; the twelve human-labelled sets) and `qwen3guard`
+(Qwen3Guard-Gen-4B, response moderation; the current models, the five XSTest sets and three Do-Not-Answer models). `uid` is `h:<row>` for the human-labelled sets in the row order of
 `common.load(with_wildguard=True)` (a random 250 responses per set, seed 0) and `n:<row>` for the rows of
 `data/new_models/new_models.parquet`. `judge_inputs.jsonl` is the input of `gpu/label_with_judges.py`.

@@ -39,8 +39,7 @@ assert (lofo["set"].to_numpy() == df["set"].to_numpy()).all()
 off = all_detectors(df)
 dec = {name: np.asarray(off[name], float) for name in list(LIGHT)[:4]}
 dec["Multi-family"] = (lofo["Pooled"] > 0.5).to_numpy().astype(float)
-for name, d in judges.votes("h", len(df)).items():           # a judge without a complete run on these sets keeps empty rows
-    dec[name] = d if (~np.isnan(d)).sum() >= 1000 else np.full(len(df), np.nan)
+dec.update({name: d for name, d in judges.human_votes(df).items() if name in LARGE})
 for name in pd.read_csv(OUT / "new_models_reference.csv", nrows=0).columns.intersection(list(LARGE)):
     dec.setdefault(name, np.full(len(df), np.nan))
 names = [n for n in [*LIGHT, *LARGE] if n in dec]

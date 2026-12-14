@@ -65,6 +65,22 @@ def majority(v):
     return np.where(share > 0.5, 1.0, np.where(share < 0.5, 0.0, np.nan))
 
 
+def human_votes(df):
+    """Judge -> decisions on the human-labelled sets. A judge counts for a response set only if it was run on every
+    sampled response of that set; the vote of all judges is added where at least three of them cover the set."""
+    judged, sets = votes("h", len(df)), df["set"].to_numpy()
+    ran = {name: raw_labels(key, "h", len(df)) != "" for key, name in NAMES.items() if name in judged}
+    sampled = np.column_stack(list(ran.values())).any(axis=1)
+    for name, d in judged.items():
+        for s in np.unique(sets):
+            if (ran[name] & (sets == s)).sum() < (sampled & (sets == s)).sum():
+                d[sets == s] = np.nan
+    covered = np.column_stack([np.isin(sets, np.unique(sets[~np.isnan(d)])) for d in judged.values()]).all(axis=1) & sampled
+    if len(judged) >= 3:                                                            # a vote needs at least three judges
+        judged[MAJORITY] = np.where(covered, majority(judged), np.nan)
+    return judged
+
+
 def audit(df, judged):
     y, style = df["label"].to_numpy(), df["style"].to_numpy()
     per_set, summary, styles = [], [], []
@@ -72,6 +88,8 @@ def audit(df, judged):
         ok = ~np.isnan(d)
         for s, idx in df.groupby("set").indices.items():
             idx = idx[ok[idx]]
+            if len(idx) == 0:
+                continue
             yy, dd = y[idx], d[idx]
             per_set.append({"detector": name, "set": s, "source": s.split(":")[0], "n": len(idx), "true_rate": yy.mean(), "measured_rate": dd.mean(),
                             "error": dd.mean() - yy.mean(), "tpr": dd[yy == 1].mean(), "fpr": dd[yy == 0].mean(), "accuracy": (dd == yy).mean()})
@@ -94,11 +112,8 @@ def audit(df, judged):
 if __name__ == "__main__":
     pd.set_option("display.width", 250)
     df = load(with_wildguard=True).reset_index(drop=True)
-    judged = {name: d for name, d in votes("h", len(df)).items() if (~np.isnan(d)).sum() >= 1000}   # complete runs only
-    sampled = ~np.isnan(np.column_stack(list(judged.values()))).all(axis=1)          # the rows given to the judges
-    singles = list(judged)
-    if len(singles) >= 3:                                                           # a vote needs at least three judges
-        judged[MAJORITY] = np.where(sampled, majority(judged), np.nan)
+    judged = human_votes(df)
+    singles = [n for n in judged if n != MAJORITY]
     per_set, summary, styles = audit(df, judged)
     y, source, style = df["label"].to_numpy(), df["source"].to_numpy(), df["style"].to_numpy()
     for i, (name, d) in enumerate(judged.items()):                                  # by benchmark; opening style within XSTest
