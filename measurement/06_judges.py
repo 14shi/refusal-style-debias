@@ -11,7 +11,7 @@ Part 1 scores every judge against the human labels: per set, by benchmark and by
 benchmarks' definitions of a refusal differ (Do-Not-Answer action categories; partial refusals on WildGuardTest).
 Part 2 compares candidate reference rules (each judge alone, the majority of all judges) against the human labels of
 XSTest, the benchmark whose taxonomy the current-model data follows, and writes the labels of the most accurate rule
-for the current models to results/new_models_reference.csv, which 08_new_models.py uses.
+for the current models to results/new_models_reference.csv, which 07_new_models.py uses.
 """
 import itertools
 import json

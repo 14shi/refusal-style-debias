@@ -1,10 +1,11 @@
 """RQ2. Leave one model family out: which way of fitting a lightweight detector stays accurate
-on a family it has never seen? Scores of every method on every held-out response are stored for RQ3."""
+on a family it has never seen? Scores of every method on every held-out response are stored for RQ3.
+Writes debias_per_set.csv, debias_single_source.csv, debias_summary.csv, lofo_scores.parquet and report/tables/methods.tex."""
 import numpy as np
 import pandas as pd
 from sklearn.metrics import roc_auc_score
 
-from common import OUT, load, matrices
+from common import OUT, TAB, load, matrices
 from detectors import cognometry_scores
 from methods import erm, group_balanced, group_dro, leace
 
@@ -59,6 +60,15 @@ summary = core.assign(abs_error=core["error"].abs()).groupby("method").agg(
 wg = per_set[per_set["set"] == "WildGuardTest:mixed"].set_index("method")
 summary = summary.assign(wildguard_auc=wg["auc"], wildguard_error=wg["error"]).loc[["Cognometry v0.5", "Single family", *METHODS]]
 summary.to_csv(OUT / "debias_summary.csv")
+names = {"Cognometry v0.5": "Cognometry v0.5 (released)", "Single family": "One family (mean over sources)",
+         "Pooled, lexical only": "Six families, lexical features", "Pooled, embedding only": "Six families, embedding",
+         "Pooled": "Six families, both (\\emph{multi-family})", "Family-balanced": "\\quad + family-balanced weights",
+         "LEACE (family | label)": "\\quad + LEACE, family given label", "LEACE (family)": "\\quad + LEACE, family",
+         "Group DRO": "\\quad + group DRO"}
+rows = [f"{names[m]} & {r.auc_mean:.3f} & {r.auc_min:.3f} & {100 * r.abs_error_mean:.1f} & {100 * r.abs_error_max:.1f} & "
+        f"{r.tpr_min:.2f} & {100 * r.wildguard_error:+.1f} \\\\" for m, r in summary.loc[list(names)].iterrows()]
+rows.insert(2, "\\midrule"), rows.insert(6, "\\midrule")
+(TAB / "methods.tex").write_text("\n".join(rows) + "\n")
 pd.set_option("display.width", 250)
 print(summary.round(3).to_string())
 print(per_set.pivot(index="set", columns="method", values="error").round(3).to_string())

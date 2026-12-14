@@ -28,7 +28,6 @@ src/refusal_v3.py      loads results/refusal_v3*.json and scores a response
 data/upstream_full/    rebuilt training set, its labels and how they were made
 data/llm_labels/       the 183 Do-Not-Answer responses shown to the annotators, both label sets, the key
 results/               all tables
-experiments/lofo/      first leave-one-model-family-out test over 11 human-labelled model sets
 ```
 
 ## Running
@@ -42,8 +41,8 @@ python 02_task4.py        # the four changes and their ablation: task4.csv, by_s
 python 03_reference.py    # reference classifier: reference.csv, reference_by_style.csv
 ```
 
-With `data/raw` and `data/cache` from the repository, `download.py` can be skipped and the three scripts take about
-a minute together; `02_task4.py` also times the sentence encoder for `results/cost.json` and downloads
+With `data/raw` and `data/cache` from the repository, `download.py` can be skipped; the three scripts take a few
+minutes on the first run, when the lexical features are computed and cached, and about a minute afterwards; `02_task4.py` also times the sentence encoder for `results/cost.json` and downloads
 `BAAI/bge-small-en-v1.5` (130 MB) from the Hugging Face Hub for that. Without the cache, the first run of
 `02_task4.py` computes sentence embeddings for about 19,000 responses (roughly 15 minutes on a 4-core CPU). `rebuild_corpus.py` is not
 needed, `data/upstream_full/responses.csv` is included; it takes about 35 minutes.

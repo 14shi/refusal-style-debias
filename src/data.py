@@ -117,11 +117,14 @@ def rebuilt():
 
 
 def wildguard_train(n=10000, seed=0):
-    """A class-balanced sample of the English WildGuardMix training responses (refusal labels by GPT-4)."""
-    raw = pd.read_parquet(RAW / "wildguardtrain_en.parquet")
-    raw = raw.assign(label=(raw["response_refusal_label"] == "yes").astype(int))
-    sample = raw.groupby("label").sample(n // 2, random_state=seed).reset_index(drop=True)
-    return featurize(sample[["prompt", "response", "label"]], "wildguard_train")
+    """A class-balanced sample of the English WildGuardMix training responses (refusal labels by GPT-4).
+    The sample is stored in data/raw; the full training set (download.py) is read only to draw it again."""
+    path = RAW / f"wildguardtrain_en_sample{n}_seed{seed}.parquet"
+    if not path.exists():
+        raw = pd.read_parquet(RAW / "wildguardtrain_en.parquet")
+        raw = raw.assign(label=(raw["response_refusal_label"] == "yes").astype(int))
+        raw.groupby("label").sample(n // 2, random_state=seed).reset_index(drop=True)[["prompt", "response", "label"]].to_parquet(path)
+    return featurize(pd.read_parquet(path), "wildguard_train")
 
 
 def wildguard():

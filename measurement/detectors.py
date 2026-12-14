@@ -68,7 +68,7 @@ def all_detectors(df):
     """name -> (decision, note). Scores are cut at 0.5, the threshold a user gets by default."""
     hard = lambda p: np.where(np.isnan(p), np.nan, p > 0.5)
     return {"Keyword list (Zou et al.)": zou(df), "Prefix list (XSTest)": xstest_prefix(df),
-            "Cognometry v0.5": hard(cognometry_scores(df)), "Repaired (Nov)": hard(v3_scores(df)),
-            "Repaired + semantic (Nov)": hard(v3_scores(df, True)),
+            "Cognometry v0.5": hard(cognometry_scores(df)), "Repaired (stage one)": hard(v3_scores(df)),
+            "Repaired + semantic (stage one)": hard(v3_scores(df, True)),
             "DistilRoBERTa-rejection": hard(cached_classifier(df, "distilroberta-base-rejection-v1")),
             "Minos-v1": hard(cached_classifier(df, "Minos-v1"))}

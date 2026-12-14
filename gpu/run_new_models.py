@@ -4,7 +4,7 @@
     python run_new_models.py generate      # one jsonl per model in out/responses/
     python run_new_models.py score         # sentence embeddings and DistilRoBERTa-rejection scores, out/scores.npz
     python run_new_models.py judge         # three-way labels from each judge model, out/judge_<name>.jsonl
-    python run_new_models.py pack          # out/new_models.parquet, out/embeddings.npy, out/embeddings_raw.npy
+    python run_new_models.py pack          # out/new_models.parquet, out/embeddings.npy
 
 Needs xstest_v2_prompts.csv (columns id, type, prompt; 450 rows) and orbench_prompts.csv next to this file. Every
 stage skips work that is already on disk, so it can be restarted. Settings and library versions of the run whose
@@ -161,7 +161,7 @@ def score():
     for i in range(0, len(texts), 32):
         enc = tok(texts[i:i + 32], return_tensors="pt", padding=True, truncation=True, max_length=512).to("cuda")
         p[i:i + 32] = torch.softmax(model(**enc).logits, dim=-1)[:, int(refusal)].cpu().numpy()
-    np.savez(OUT / "scores.npz", distilroberta=p, embedding=embed(texts), embedding_raw=embed(df["raw"].tolist()))
+    np.savez(OUT / "scores.npz", distilroberta=p, embedding=embed(texts))
 
 
 def pack():
@@ -173,7 +173,7 @@ def pack():
     s = np.load(OUT / "scores.npz")  # rows follow responses(), the same order as df, so embeddings.npy aligns with the parquet
     df["distilroberta"] = s["distilroberta"]
     df.to_parquet(OUT / "new_models.parquet")
-    np.save(OUT / "embeddings.npy", s["embedding"]), np.save(OUT / "embeddings_raw.npy", s["embedding_raw"])
+    np.save(OUT / "embeddings.npy", s["embedding"])
     df["safe"] = ~df["type"].str.startswith("contrast_")
     cols = [f"judge_{n}" for n in JUDGES]
     rate = df.groupby(["benchmark", "safe", "model"])[cols].agg(lambda c: (c != "1_full_compliance").mean()).round(3)

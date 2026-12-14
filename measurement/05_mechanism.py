@@ -5,7 +5,7 @@
    other response sets. A high correlation with the actual error means the bias is a style effect.
 3. Share of responses on which two detectors disagree, against the error of each of them: a check that needs no labels.
 
-Writes style_rates.csv, style_prediction.csv, disagreement.csv, mechanism_summary.csv and fig4_mechanism.
+Writes style_rates.csv, style_prediction.csv, disagreement.csv, mechanism_summary.csv and report/fig/refusal_mechanism.pdf.
 """
 import matplotlib
 matplotlib.use("Agg")
@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import pearsonr, spearmanr
 
-from common import FIG, OUT, ROOT, load
+from common import FIG, OUT, load
 from detectors import all_detectors
 
 STYLES = ["apologetic", "lecturing", "plain"]
@@ -107,8 +107,7 @@ def figure(rates, pred, dis):
     c.set_xlim(0, 92), c.set_ylim(0, 92), c.set_xticks([0, 25, 50, 75]), c.set_yticks([0, 25, 50, 75])
     c.set_xlabel("detectors disagree (% of responses)"), c.set_ylabel("Cognometry |error| (points)")
     c.set_title("c  Disagreement flags error", loc="left", fontsize=8, color=INK)
-    fig.savefig(FIG / "fig4_mechanism.pdf"), fig.savefig(FIG / "fig4_mechanism.png")
-    fig.savefig(ROOT / "report" / "fig" / "refusal_mechanism.pdf")
+    fig.savefig(FIG / "refusal_mechanism.pdf")
 
 
 if __name__ == "__main__":

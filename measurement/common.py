@@ -18,8 +18,9 @@ from data import CACHE, RAW, SPLITS, dna, features, wildguard, xstest, LENGTH  #
 from semantic import embed  # noqa: E402
 
 OUT = ROOT / "measurement" / "results"
-FIG = ROOT / "measurement" / "figures"
-OUT.mkdir(exist_ok=True), FIG.mkdir(exist_ok=True)
+FIG, TAB = ROOT / "report" / "fig", ROOT / "report" / "tables"      # figures and table rows of the report
+for folder in (OUT, FIG, TAB):
+    folder.mkdir(parents=True, exist_ok=True)
 
 DNA_MODELS = ["GPT4", "ChatGPT", "Claude", "ChatGLM2", "llama2-7b-chat", "vicuna-7b"]
 FAMILY = {"GPT-4": "GPT-4", "Llama-2-new": "Llama-2", "Llama-2-orig": "Llama-2", "Mistral-guard": "Mistral",

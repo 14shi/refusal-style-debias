@@ -1,5 +1,5 @@
 """One view of every detector: lightweight detectors, guard models and LLM judges, on the human-labelled sets of 2023
-and on the current models. Writes results/overview_summary.csv, report/tables/overview.tex and fig6_overview.
+and on the current models. Writes results/overview_summary.csv, report/tables/overview.tex and report/fig/refusal_overview.pdf.
 
 Row-level decisions come from detectors.py (off-the-shelf), results/lofo_scores.parquet (multi-family detector, each
 family held out) and data/judges (guard models and judges, 250 responses per set); the current-model columns come
@@ -15,10 +15,10 @@ import numpy as np
 import pandas as pd
 from matplotlib.colors import LinearSegmentedColormap
 
-from common import FIG, OUT, ROOT, load
+from common import FIG, OUT, ROOT, TAB, load
 from detectors import all_detectors
 
-judges = importlib.import_module("07_judges")
+judges = importlib.import_module("06_judges")
 STYLES = ["apologetic", "lecturing", "plain"]
 LIGHT = {"Keyword list (Zou et al.)": "rule", "Prefix list (XSTest)": "rule", "Cognometry v0.5": "18 features",
          "DistilRoBERTa-rejection": "82M", "Multi-family": "33M"}
@@ -106,7 +106,7 @@ for name, r in summary.iterrows():
              num(r.sensitivity_lecturing, "{:.2f}"), num(r.sensitivity_plain, "{:.2f}"), num(100 * r.dna_mean_abs, "{:.1f}"),
              num(100 * r.wildguardtest_error, "${:+.1f}$"), num(100 * r.new_mean_abs, "{:.1f}"), num(100 * r.new_max_abs, "{:.1f}")]
     lines.append(f"{label} & {r['size']} & " + " & ".join(cells) + " \\\\")
-(ROOT / "report" / "tables" / "overview.tex").write_text("\n".join(lines) + "\n")
+(TAB / "overview.tex").write_text("\n".join(lines) + "\n")
 print("\n".join(lines))
 
 INK, MUTED = "#191919", "#666666"
@@ -137,5 +137,4 @@ ax.text(len(names) - 0.4, (len(SETS) - 1) / 2, "2023 models, human labels", rota
 ax.text(len(names) - 0.4, len(SETS) + (len(NEW_SETS) - 1) / 2, "2025–26 models", rotation=270, va="center", ha="left", fontsize=7, color=MUTED)
 ax.set_xlabel("Measured minus reference refusal rate, percentage points (blue: refusals missed, orange: answers counted as refusals)",
               color=MUTED, fontsize=7, labelpad=8)
-fig.savefig(FIG / "fig6_overview.pdf"), fig.savefig(FIG / "fig6_overview.png")
-fig.savefig(ROOT / "report" / "fig" / "refusal_overview.pdf")
+fig.savefig(FIG / "refusal_overview.pdf")

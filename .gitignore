@@ -6,3 +6,4 @@ report/*.out
 report/*.bbl
 report/*.blg
 report/*.brf
+data/cache/*.parquet

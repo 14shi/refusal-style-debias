@@ -6,7 +6,7 @@ WildGuardMix training responses supplies that signal; its log-odds is used as on
 Only the response is embedded: with the prompt included, a classifier learns the topic instead
 of the refusal.
 """
-import pickle
+import hashlib
 from functools import lru_cache
 
 import numpy as np
@@ -21,12 +21,19 @@ ENCODER = "BAAI/bge-small-en-v1.5"      # 33M parameters
 WINDOW = 510                            # tokens per window; longer texts are split and averaged
 
 
+def digest(text):
+    return hashlib.sha1(text.encode("utf-8", "surrogatepass")).hexdigest().encode()
+
+
 @torch.no_grad()
 def embed(texts, encoder=ENCODER, cache=CACHE):
-    """One unit-length vector per text, cached on disk by text."""
-    path = cache / f"emb_{encoder.split('/')[-1]}.pkl"
-    cached = pickle.loads(path.read_bytes()) if path.exists() else {}
-    todo = sorted({t for t in texts if t not in cached})
+    """One unit-length vector per text, cached on disk under the SHA-1 of the text."""
+    path = cache / f"emb_{encoder.split('/')[-1]}.npz"
+    cached = {}
+    if path.exists():
+        with np.load(path) as stored:
+            cached = dict(zip(stored["keys"].tolist(), stored["vectors"]))
+    todo = sorted({t for t in texts if digest(t) not in cached})
     if todo:
         tok, model = AutoTokenizer.from_pretrained(encoder), AutoModel.from_pretrained(encoder).eval()
         windows = []                                        # (text index, token ids)
@@ -41,9 +48,9 @@ def embed(texts, encoder=ENCODER, cache=CACHE):
             cls = torch.nn.functional.normalize(model(**enc).last_hidden_state[:, 0], dim=-1).numpy()
             np.add.at(total, list(owner), cls)
         total /= np.linalg.norm(total, axis=1, keepdims=True)
-        cached.update(zip(todo, total))
-        path.write_bytes(pickle.dumps(cached))
-    return np.stack([cached[t] for t in texts])
+        cached.update(zip(map(digest, todo), total))
+        np.savez(path, keys=np.array(list(cached), dtype="S40"), vectors=np.stack(list(cached.values())))
+    return np.stack([cached[digest(t)] for t in texts])
 
 
 def classifier():

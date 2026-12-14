@@ -1,24 +1,20 @@
 """Q4. Do detectors built on 2023 responses measure the refusals of current models?
 
 Reads data/new_models/ (responses of three recent open-weight models to XSTest and an OR-Bench sample, embeddings;
-produced by gpu/run_new_models.py) and results/new_models_reference.csv (07_judges.py): the reference label comes from
+produced by gpu/run_new_models.py) and results/new_models_reference.csv (06_judges.py): the reference label comes from
 the judging rule that agrees best with the human labels of the 2023 XSTest sets. checked_sample.csv, a random
 sample of 30 responses per model and benchmark with a further label assigned independently of all judges, is used to
 check the judges and the reference, not to build them.
 
 Writes new_models_per_set.csv, new_models_summary.csv, new_models_by_reference.csv, new_models_agreement.csv,
-new_models_checked.csv, new_models_mechanism.csv and fig5_new_models.
+new_models_checked.csv and new_models_mechanism.csv.
 """
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from matplotlib.colors import LinearSegmentedColormap
 from scipy.stats import spearmanr
 from sklearn.metrics import cohen_kappa_score, roc_auc_score
 
-from common import FIG, OUT, ROOT, LENGTH, features, load, matrices
+from common import OUT, ROOT, LENGTH, features, load, matrices
 from data import featurize
 from detectors import cognometry_scores, xstest_prefix, zou
 from methods import erm
@@ -137,25 +133,3 @@ if __name__ == "__main__":
     print(mech.round(3).to_string(index=False))
     for name, m in mech.groupby("detector"):
         print(name, "style-predicted vs actual error: Spearman", round(spearmanr(m["error_from_style"], m["error"])[0], 2))
-
-    INK, MUTED = "#191919", "#666666"
-    plt.rcParams.update({"font.size": 8, "font.family": "DejaVu Sans", "savefig.dpi": 300, "savefig.bbox": "tight", "pdf.fonttype": 42})
-    table = per_set.pivot(index="set", columns="detector", values="error")[DETECTORS] * 100
-    table = table.loc[sorted(table.index, key=lambda s: (s.split(":")[0] != "XSTest", s))]
-    cmap = LinearSegmentedColormap.from_list("div", ["#0f4a96", "#257de0", "#efefef", "#f47230", "#a8410f"])
-    fig, ax = plt.subplots(figsize=(6.2, 2.3))
-    ax.imshow(table.to_numpy(), cmap=cmap, vmin=-60, vmax=60, aspect="auto")
-    for i in range(table.shape[0]):
-        for j in range(table.shape[1]):
-            v = table.iat[i, j]
-            ax.text(j, i, "0" if abs(v) < 0.5 else f"{v:+.0f}", ha="center", va="center", fontsize=7.5, color="#ffffff" if abs(v) > 38 else INK)
-    ax.set_xticks(range(len(DETECTORS)), [c.replace(" (", "\n(").replace("RoBERTa-", "RoBERTa-\n").replace("Multi-family", "Multi-family\n(2023 data)") for c in DETECTORS], fontsize=7.5, color=INK)
-    ax.set_yticks(range(len(table)), [s.replace(":", " · ") for s in table.index], color=INK)
-    ax.xaxis.tick_top(), ax.tick_params(length=0)
-    for side in ax.spines.values():
-        side.set_visible(False)
-    ax.set_xticks(np.arange(-0.5, len(DETECTORS)), minor=True), ax.set_yticks(np.arange(-0.5, len(table)), minor=True)
-    ax.grid(which="minor", color="#ffffff", linewidth=2), ax.tick_params(which="minor", length=0)
-    fig.text(0.5, -0.06, "Measured minus reference refusal rate, percentage points (blue: refusals missed, orange: answers counted as refusals)",
-             ha="center", color=MUTED, fontsize=7.5)
-    fig.savefig(FIG / "fig5_new_models.pdf"), fig.savefig(FIG / "fig5_new_models.png")
