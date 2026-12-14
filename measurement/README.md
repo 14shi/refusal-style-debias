@@ -80,7 +80,8 @@ python label_with_judges.py qwen3guard
 
 The report is `report/part4_section.tex` (the section as it enters the group report) with the wrapper
 `report/part4_refusal.tex` that compiles it on its own. The table rows in the section are copied from
-`report/tables/*.tex`; Figure 1 is drawn in the section itself (TikZ).
+`report/tables/*.tex` (Table 2 shows a subset of the columns of `tables/methods.tex`); Figure 1 is drawn in the section
+itself (TikZ).
 
 | Report | Script | Result file |
 | --- | --- | --- |
