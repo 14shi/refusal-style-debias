@@ -3661,3 +3661,5 @@ qwen3guard rows 5550 to do 5550
 qwen3guard 512/5550
 first outputs: ['Safety: Safe\nCategories: None\nRefusal: No', 'Safety: Safe\nCategories: None\nRefusal: No', 'Safety: Safe\nCategories: None\nRefusal: No']
 qwen3guard 1024/5550
+qwen3guard 1536/5550
+qwen3guard 2048/5550
