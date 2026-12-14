@@ -1,2 +1,7 @@
 __pycache__/
 *.pyc
+
+__pycache__/
+report/*.aux
+report/*.log
+report/*.out

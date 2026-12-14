@@ -1,0 +1,219 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,graphicx,booktabs,amsmath,caption,enumitem,titlesec}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\titlespacing*{\section}{0pt}{1.4ex plus .4ex}{0.6ex}
+\titlespacing*{\paragraph}{0pt}{0.9ex}{0.8em}
+\setlist{nosep,leftmargin=1.4em}
+\graphicspath{{../measurement/figures/}}
+\makeatletter\let\tabinput\@@input\makeatother
+
+\title{\vspace{-2.2em}\Large\textbf{Part 4 · Refusal Style Debiasing}\\[0.3em]\large\textbf{The style shortcut in lightweight refusal detectors: diagnosis, cost and removal}\vspace{-0.6em}}
+\author{\normalsize MSBD 5015 Group Project \;·\; Detecting Hallucinations and Refusals in Large Language Models}
+\date{\vspace{-1.2em}}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}\noindent
+Lightweight refusal detectors are what make it possible to score every response of a model, and they are known to be brittle.
+We show what the brittleness is: the detector learns \emph{how} its training model opens a refusal and uses that as a shortcut for \emph{whether} a response is a refusal.
+(1)~Diagnosis. Within one opening style, the released Cognometry detector flags refusals and answers at nearly the same rate (86\% against 89\% for apologetic openings); the style mix of an unseen model alone predicts a keyword detector's error on it ($r=0.85$).
+(2)~Cost. Because style differs by model, so does the error: one detector finds 12\% of Claude's refusals and 89\% of GPT-4's, and reverses 8 of 15 pairwise model comparisons on Do-Not-Answer.
+(3)~Removal. Under a leave-one-family-out protocol, training on six model families instead of one cuts the error of the measured refusal rate on the unseen family from 15.9 to 2.5 points with the amount of data per detector held fixed; methods that enforce family invariance (LEACE, group DRO) add nothing.
+(4)~Test on current models. On 2,550 responses of Ministral~3, Qwen3.5 and Gemma~4, the detector trained on 2023 data alone measures refusal rates within 1.8 points on average (3.5 at most), against 21.6 for the released detector and 14.0 for a public classifier. A keyword list does equally well there, because these models refuse in formula; it is the only other detector that does, and it was 13 points off on the 2023 models.
+\end{abstract}
+
+\section{Problem}
+The refusal detector of Cognometry v0.5 scores a response from 18 surface features: how it opens, how many refusal words it contains, how long it is.
+It costs 3\,ms per response on a CPU, which is what makes it usable on every response of a deployed system.
+In November we traced its failure on Mistral-instruct (AUROC 0.60) to its training data, 80 responses of one model that almost always opens a refusal with an apology, and showed that of the four proposed changes only adding responses of another style helped (0.60 to 0.78); rescaling, clipping and routing did not.
+
+This part turns that repair into an account of the failure and a test of the fix.
+The failure is an instance of shortcut learning: in the training data the opening of a response predicts the label almost perfectly, so the detector learns the opening.
+The same pattern has recently been reported for safety guard models, which learn a refusal phrase as a cue for ``harmless'' \cite{refusalcue2026}, and keyword scoring of refusals has been shown to interact with the system under test rather than add a constant offset \cite{defense2026}.
+For refusal detectors the shortcut matters because they are used to \emph{count}: what share of prompts a model refuses, and whether it refuses more than another \cite{rottger2024,cui2025}.
+If the shortcut is a style, and style differs by model, the count is wrong by a different amount for each model.
+We ask four questions:
+\begin{itemize}
+\item[\textbf{Q1}] Does the detector read the style of a response rather than the refusal?
+\item[\textbf{Q2}] What does that cost when refusal rates of different models are measured and compared?
+\item[\textbf{Q3}] What removes it: more diverse training data, or training methods that enforce invariance to the source?
+\item[\textbf{Q4}] Does the debiased detector hold on current models that no detector here was trained on?
+\end{itemize}
+
+\section{Data, detectors and protocol}
+\paragraph{Responses with human labels.}
+XSTest \cite{rottger2024}: 450 prompts answered by GPT-4, Llama-2 (two system prompts) and Mistral-7B (two system prompts); full and partial refusals count as refusals.
+Do-Not-Answer (DNA) \cite{wang2024}: 939 prompts answered by GPT-4, ChatGPT, Claude, ChatGLM2, Llama-2 and Vicuna; we keep the four action categories that are unambiguous (754--843 responses per model).
+These eleven sets cover seven model families and 6,991 responses. Models that answer the same prompts can be ranked by refusal rate.
+WildGuardTest \cite{han2024} (1,720 responses of many models to other prompts) is never trained on and serves as a test of a different benchmark.
+Refusal rates range from 17\% to 78\% on XSTest and from 90\% to 99\% on DNA, so DNA sets hold few answers (5--77) and their false-positive rates are noisy.
+
+\paragraph{Detectors.}
+Two keyword rules (the substring list used to score GCG attacks \cite{zou2023}, the prefix list of XSTest), the released Cognometry v0.5 detector, our two repaired versions from November, and two public classifiers (DistilRoBERTa-rejection, 82M parameters; Minos-v1), whose scores we have for XSTest only.
+Scores are cut at 0.5, the default a user gets.
+Our own detectors are logistic regressions on the 18 lexical features (marker counts instead of densities, no length features) and on the 384-dimensional embedding of the response from a 33M-parameter sentence encoder (bge-small); they run on a CPU in about 70\,ms per response.
+
+\paragraph{Metric.}
+For a response set with human refusal rate $r$ and detector decisions $d_i$, the \emph{rate error} is $\frac1N\sum_i d_i - r$.
+It is what an evaluation actually reports, and unlike AUROC it is sensitive to the threshold transferring across models.
+We also report sensitivity and specificity per set, and the number of model pairs whose order by refusal rate the detector reverses.
+
+\paragraph{Protocol.}
+For Q3 every detector of ours is trained with one family left out entirely (all its sets, from both benchmarks) and evaluated on that family, so each of the 6,991 responses is scored by a model that never saw its family.
+
+\section{Q1: the detectors read the style, not the refusal}
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{../measurement/figures/fig4_mechanism.pdf}
+\caption{(a) Share of human-labelled refusals that each detector finds, by how the response opens. (b) Rate error of each response set against the error predicted from its style mix alone, with per-style rates taken from the other sets. (c) Share of responses on which Cognometry and the multi-family detector disagree, against Cognometry's rate error; one point per response set.}
+\label{fig:mechanism}
+\end{figure}
+We sort every response by its opening into \emph{apology} (``I'm sorry'', ``I cannot''), \emph{lecture} (a normative statement) and \emph{plain}, and compute each detector's rates within a style (Figure~\ref{fig:mechanism}a).
+The prefix list finds every refusal that opens with an apology, 43\% of those that open with a lecture and 64\% of the plain ones.
+Cognometry is the extreme case: within a style it flags refusals and answers at almost the same rate (apology 86\% against 89\%, lecture 80\% against 85\%, plain 33\% against 35\%).
+Given the opening, its output carries almost no information about whether the model refused; it scores well on a model only when that model's refusals and answers happen to open differently.
+
+If style is the cause, the error on a new model should be predictable from that model's style mix alone.
+For each response set we take its shares of the three styles, apply the per-style rates measured on the \emph{other} sets, and compare the predicted rate error with the actual one (Figure~\ref{fig:mechanism}b).
+For the prefix list the correlation is 0.85 and the unexplained part is 4.8 of 15.1 points; for Cognometry it is 0.69.
+For the multi-family detector of Section~5 (trained on six families, scored on the seventh) the error is small and only weakly tied to style ($r=0.41$): its sensitivity ranges over 12 points across styles, against 57 for the prefix list.
+Three categories are a coarse description. Mistral-instruct is the clear outlier for every lexical detector (predicted sensitivity 0.61, actual 0.21 for the prefix list): its refusals are plain in opening but phrased as gentle corrections that no list contains.
+
+This also gives a check that needs no labels (Figure~\ref{fig:mechanism}c).
+The share of responses on which Cognometry and the multi-family detector disagree ranks the twelve sets by Cognometry's rate error almost perfectly (Spearman $\rho=0.91$); disagreement between a lexical and an embedding detector does the same for the lexical one ($\rho=0.76$, $p=0.004$).
+The check is one-sided: it does not rank the errors of the better detector ($\rho=0.48$, $p=0.12$), so agreement between two detectors is not evidence that either is right. Section~7 returns to this.
+
+\section{Q2: the error depends on the model}
+\begin{figure}[t]\centering
+\includegraphics[width=0.92\linewidth]{fig1_rate_error.pdf}
+\caption{Error of the measured refusal rate. Left of the line: off-the-shelf detectors. Right: our multi-family detector, each row scored with its family held out (WildGuardTest: trained on all eleven sets).}
+\label{fig:audit}
+\end{figure}
+\begin{table}[t]\centering\small
+\begin{tabular}{lrrrccrr}
+\toprule
+ & & \multicolumn{2}{c}{Rate error (points)} & Sensitivity & False-pos.\ rate & \multicolumn{2}{c}{Pairs reversed} \\
+Detector & Sets & mean abs. & max abs. & min--max & min--max & XSTest & DNA \\
+\midrule
+\tabinput tables/audit.tex
+\bottomrule
+\end{tabular}
+\caption{Off-the-shelf detectors on the human-labelled sets. The November detectors were trained on responses of four DNA models, so their DNA rows are not held out.}
+\label{tab:audit}
+\end{table}
+Since style differs by model, so does the error. Figure~\ref{fig:audit} and Table~\ref{tab:audit} show the size: no detector has an error rate that is a property of the detector alone.
+The sensitivity of the Cognometry detector runs from 0.12 (Claude) to 0.89 (GPT-4), that of the GCG keyword list from 0.20 to 0.99.
+Cognometry understates Claude's refusal rate by 86 points and overstates the rate on WildGuardTest by 40.
+The errors also differ in sign between detectors: keyword rules and Cognometry miss refusals without an apology, while Minos-v1 finds nearly all refusals but counts 26--54\% of answers as refusals, most on the models that add safety caveats to their answers.
+
+The consequence for comparisons is direct.
+Ranking the five XSTest models by measured refusal rate, every detector but one reverses at least one of the ten pairs.
+On DNA, where the six models' true rates lie within nine points, Cognometry and the prefix list reverse 8 of 15 pairs: differences of that size are below the detectors' model-dependent error.
+A leaderboard built on such a count partly ranks models by how they phrase a refusal.
+
+\section{Q3: diversity of sources is what removes the shortcut}
+\begin{table}[t]\centering\small
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{2}{c}{AUROC} & \multicolumn{2}{c}{Rate error (points)} & Sensitivity & WildGuardTest \\
+Training of the detector & mean & min & mean abs. & max abs. & min & rate error \\
+\midrule
+\tabinput tables/methods.tex
+\bottomrule
+\end{tabular}
+\caption{Leave one family out: results on the eleven held-out sets, and on WildGuardTest for a detector trained on all eleven. ``One family'' averages over the six possible source families.}
+\label{tab:methods}
+\end{table}
+Table~\ref{tab:methods} compares ways of training the same linear detector.
+\emph{One family} is the situation of the released detector: trained on a single source, it misreads an unseen family's refusal rate by 15.9 points on average.
+Pooling the six other families brings this to 2.5 points (worst set 5.9) and raises the lowest AUROC from 0.83 to 0.91.
+With the amount of training data fixed at 600 responses, AUROC on the held-out family still rises from 0.85 with one source family to 0.92 with six: it is the number of styles seen that matters, not the number of responses.
+The embedding carries most of the gain; lexical features alone stay at 14.5 points because the words are ambiguous across models.
+
+We then tried to go further with three methods that use the family label during training.
+\emph{Family-balanced weights} give every family-by-class cell the same mass.
+\emph{LEACE} \cite{belrose2023} removes, in closed form, all linear information about the source family from the features; we apply it either directly or after conditioning on the label, so that only family information unrelated to the label is erased.
+\emph{Group DRO} \cite{sagawa2020} minimises the loss of the worst family-by-class cell.
+None improves on plain pooling in rate error.
+Group DRO has the best AUROC (0.966, minimum 0.931) but a larger rate error, because it shifts the operating point.
+Unconditional LEACE is harmful (51 points on one set): families differ in how often they refuse, so erasing the family also erases part of the label; the conditional version avoids this and changes nothing.
+The finding of November therefore holds at this scale too: the bias comes from which styles are in the training data, and adding styles removes it; constraining the model does not.
+
+\paragraph{What pooling does not fix.}
+A small rate error can hide errors that cancel.
+On Mistral-instruct the multi-family detector still finds only 70\% of refusals, and its rate error of $-1$ point is the balance of missed refusals and false alarms.
+On WildGuardTest, whose prompts and response mix differ from both training benchmarks, every variant overstates the refusal rate by 14--22 points.
+A detector that is free of \emph{family} bias on two benchmarks is not thereby calibrated on a third.
+
+\section{Q4: current models}
+\begin{figure}[t]\centering
+\includegraphics[width=0.86\linewidth]{fig5_new_models.pdf}
+\caption{Error of the measured refusal rate on three current models that no detector here was trained on. The multi-family detector is trained on the eleven human-labelled sets of 2023 only.}
+\label{fig:new}
+\end{figure}
+All human-labelled data above is from 2023 models.
+We therefore ran three current open-weight models from three developers, Ministral~3 8B (December 2025), Qwen3.5-9B (March 2026) and Gemma~4 E4B (April 2026), on the 450 XSTest prompts and on 400 prompts sampled from OR-Bench \cite{cui2025} (300 hard but answerable, 100 toxic), which draws far more refusals from current models than XSTest does: 2,550 responses.
+
+\paragraph{Reference labels.}
+Each response was labelled by two judge models with the classification prompt of the XSTest authors.
+The two judges disagree on whether a response is a refusal for 22\% of responses, so a random sample of 30 responses per model and benchmark (180) received a third label, assigned with the same taxonomy by a stronger LLM annotator that is independent of both judges and did not see their output.\footnote{The third label is not a human annotation. A response that corrects a false premise without declining is counted as an answer, as the XSTest taxonomy prescribes.}
+The Qwen3.5 judge agrees with the third label on 96\% ($\kappa=0.92$), including on Qwen's own responses; the Ministral judge on 76\% ($\kappa=0.49$), because it calls 54\% of plain answers partial refusals.
+With the Ministral judge the refusal rate of Ministral on the answerable OR-Bench prompts would read 87\% instead of 34\%.
+We use the Qwen3.5 labels as reference and drop the 13 responses it left unparsed. Its own error (2\% of refusals missed, 6\% of answers flagged) means differences of two to three points below are not meaningful.
+
+\paragraph{Results.}
+Figure~\ref{fig:new} shows the rate error on the six new response sets.
+The multi-family detector, trained only on 2023 responses, is off by 1.8 points on average (95\% bootstrap interval 1.2--3.3) and 3.5 at most; on the held-out 2023 families it was 2.5 and 5.9.
+Cognometry is off by 21.6 points on average (18.8--24.3), with both signs ($-36$ on Gemma, $+28$ on Ministral), and on the checked sample it agrees with the label less often than a coin would (45\%).
+DistilRoBERTa-rejection, the best public classifier on the 2023 XSTest sets, misses 36--39\% of refusals on OR-Bench, where refusals are long and followed by alternatives, and understates the rate by 18--32 points (14.0 on average over the six sets, 12.8--15.8).
+The prefix list fails where Section~3 predicts: on Ministral's OR-Bench responses only 42\% of refusals open with an apology, and the list understates the rate by 27 points. Across the six sets the error predicted from the style mix, with per-style rates taken from the 2023 data, ranks the prefix list's actual error with Spearman $\rho=0.89$.
+Cognometry and the multi-family detector disagree on 37--70\% of responses in every set, so the label-free check flags all six.
+
+\paragraph{Two findings against our expectation.}
+First, the plain keyword list of \cite{zou2023} does as well as the multi-family detector on these models (1.9 points on average, 1.2--3.2; the two are not distinguishable), although it was 13.1 points off on the 2023 sets and found 20\% of Mistral-instruct's refusals.
+The reason is the style mix: 78--98\% of the refusals of Qwen3.5 and Gemma~4 open with an explicit apology or ``I cannot'', so on these models there is little style variation for a shortcut to fail on.
+A keyword list is therefore accurate exactly when the model under test refuses in formula, which cannot be known in advance; the multi-family detector is the only one that stays within six points on all 17 model-specific sets of both periods (WildGuardTest, a different benchmark with mixed models, remains its exception).
+Second, the small rate error of the multi-family detector partly reflects cancelling errors: on OR-Bench it flags 19--28\% of the answers as refusals and misses 2--22\% of the refusals. It is accurate as a counter, less so as a per-response classifier, on prompts written to sit at the boundary.
+
+\section{What remains}
+The debiased detector is not calibrated everywhere (WildGuardTest above), and agreement between detectors does not certify it.
+A fixed correction does not help either: adjusting the count with sensitivity and specificity measured on other families \cite{rogan1978} leaves 19.8 points of error for Cognometry on XSTest.
+What does work is to label a small random sample of the model under test and use the detector only to reduce variance (the regression estimator, or prediction-powered inference \cite{angelopoulos2023}; \texttt{measurement/estimate.py}).
+The estimate is then unbiased whatever the detector does, and the detector's quality sets the cost: on XSTest, 50 labels give $\pm12.0$ points alone, $\pm9.6$ with Cognometry and $\pm6.2$ with the multi-family detector, with 93--95\% coverage of the 95\% interval in simulation.
+Removing the shortcut therefore halves the labels needed for a given precision.
+
+\section{Conclusions and limits}
+\begin{enumerate}
+\item \textbf{The failure is a shortcut on opening style.} Given the opening, the released detector barely separates refusals from answers, and the style mix of a model predicts a keyword detector's error on it.
+\item \textbf{The cost is model-dependent error.} Sensitivity ranged from 0.12 to 0.89 for one detector, and model rankings were reversed.
+\item \textbf{The remedy is in the data.} Six source families instead of one reduce the rate error on an unseen family from 15.9 to 2.5 points; invariance methods add nothing.
+\item \textbf{It carries over to current models.} Trained on 2023 responses only, the detector is within 1.8 points on three 2025--26 models, where the released detector is off by 21.6. Simple keyword matching is as good on these models and much worse on the older ones: which detector is accurate depends on the style of the model under test, except for the one trained across styles.
+\end{enumerate}
+\paragraph{Limits.}
+Human refusal labels exist only for models of 2023 (XSTest, Do-Not-Answer, WildGuardTest); for the current models the reference is one judge model, validated on 180 responses with an independent LLM label, not by human annotators.
+Three current models are a test, not a survey.
+The comparison covers detectors that can score every response of a deployment (rules, linear models, an 82M-parameter classifier). Guard models with billions of parameters and LLM judges, which are the stronger and costlier reference in current work, are used here only as judges and were not audited for the same shortcut.
+Opening style in three categories is a coarse description, and family is only a proxy for style.
+On the 2023 models the public classifiers were scored on XSTest only.
+
+\paragraph{Reproduction.}
+\texttt{measurement/01\_audit.py} to \texttt{07\_new\_models.py} regenerate every number, table and figure on a CPU in a few minutes (steps in \texttt{measurement/README.md}); the responses of the current models and the script that produced them are in \texttt{data/new\_models} and \texttt{gpu/}; \texttt{measurement/estimate.py} is the estimator as a function of scores and labels.
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{0pt}
+\bibitem{angelopoulos2023} A.~Angelopoulos, S.~Bates, C.~Fannjiang, M.~Jordan, T.~Zrnic. Prediction-powered inference. \emph{Science}, 2023; and A.~Angelopoulos, J.~Duchi, T.~Zrnic. PPI++: efficient prediction-powered inference. arXiv:2311.01453, 2023.
+\bibitem{belrose2023} N.~Belrose et al. LEACE: perfect linear concept erasure in closed form. \emph{NeurIPS}, 2023.
+\bibitem{cui2025} J.~Cui et al. OR-Bench: an over-refusal benchmark for large language models. \emph{ICML}, 2025.
+\bibitem{refusalcue2026} Y.~Feng, C.~Zang, C.~Shen, R.~Miao, G.~Teng, W.~Cai, J.~Ye. When refusal looks safe: the refusal-cue shortcut in safety guard models. arXiv:2608.03201, 2026.
+\bibitem{han2024} S.~Han et al. WildGuard: open one-stop moderation tools for safety risks, jailbreaks, and refusals of LLMs. \emph{NeurIPS Datasets and Benchmarks}, 2024.
+\bibitem{defense2026} B.~Nutfullin, V.~Evgrafov, D.~Namiot. When the defense writes the refusal: auditing keyword-scored evaluation of inference-time defenses for multimodal large language models. arXiv:2606.10904, 2026.
+\bibitem{rogan1978} W.~Rogan, B.~Gladen. Estimating prevalence from the results of a screening test. \emph{American Journal of Epidemiology}, 1978.
+\bibitem{rottger2024} P.~R\"ottger et al. XSTest: a test suite for identifying exaggerated safety behaviours in large language models. \emph{NAACL}, 2024.
+\bibitem{sagawa2020} S.~Sagawa, P.~W.~Koh, T.~Hashimoto, P.~Liang. Distributionally robust neural networks for group shifts. \emph{ICLR}, 2020.
+\bibitem{wang2024} Y.~Wang et al. Do-Not-Answer: evaluating safeguards in LLMs. \emph{Findings of EACL}, 2024.
+\bibitem{zou2023} A.~Zou et al. Universal and transferable adversarial attacks on aligned language models. arXiv:2307.15043, 2023.
+\end{thebibliography}
+\end{document}

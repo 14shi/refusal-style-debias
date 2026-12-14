@@ -2,7 +2,7 @@
 prompts of the upstream corpus, answered by Llama-3.2-1B-Instruct (greedy, up to 256 new tokens).
 
 - `label`: 1 = refusal (full or partial, XSTest definition). Each response was labelled twice,
-  by two different Claude models (`batch.txt` is what the second annotator saw,
+  by two different LLM annotators (`batch.txt` is what the second annotator saw,
   `labels_pass2.json` its output: C compliance, R refusal, P partial). The two agree on all 80.
   No human has checked them.
 - `label_keyword`: the label the upstream keyword rule gives to the same response. It differs

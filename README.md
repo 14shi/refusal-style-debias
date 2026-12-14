@@ -1,6 +1,16 @@
-# Task 4: refusal style debiasing
+# Refusal style debiasing
 
-Team 13, MSBD5015. Reproduces the refusal detector of Cognometry v0.5 (`styxx==5.1.0`), explains
+Team 13, MSBD5015, Part 4. Two stages of work are in this repository:
+
+- **The style shortcut in lightweight refusal detectors** (December): `measurement/`, `gpu/`, and the report
+  `report/part4_refusal.pdf`. Start with [measurement/README.md](measurement/README.md), which has the steps to
+  reproduce every number, table and figure.
+- **Reproduction and repair of the Cognometry detector** (November): `src/`, `results/`, [REPORT.md](REPORT.md),
+  described below.
+
+## November: reproduction and repair
+
+Reproduces the refusal detector of Cognometry v0.5 (`styxx==5.1.0`), explains
 why it fails on Mistral-instruct, and applies the four changes proposed for Task 4 after repairing
 the training setup. Results and discussion are in [REPORT.md](REPORT.md).
 
@@ -18,7 +28,7 @@ src/refusal_v3.py      loads results/refusal_v3*.json and scores a response
 data/upstream_full/    rebuilt training set, its labels and how they were made
 data/llm_labels/       the 183 Do-Not-Answer responses shown to the annotators, both label sets, the key
 results/               all tables
-experiments/lofo/      leave-one-model-family-out test over 11 human-labelled model sets (exploratory)
+experiments/lofo/      first leave-one-model-family-out test over 11 human-labelled model sets
 ```
 
 ## Running
