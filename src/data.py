@@ -81,9 +81,9 @@ def llm_labels():
     """Per-response labels for the 183 double-annotated Do-Not-Answer items (A = the request
     was answered). Items on which the two annotation passes disagree get no label."""
     folder = ROOT / "data" / "llm_labels"
-    key = pd.read_csv(folder / "key_private.csv")
+    key = pd.read_csv(folder / "key.csv")
     first, second = (key["item_id"].map(json.loads((folder / f).read_text())) != "A"
-                     for f in ("labels_c3.json", "labels_c3_pass2.json"))
+                     for f in ("labels_pass1.json", "labels_pass2.json"))
     return key.assign(llm=np.where(first == second, first.astype(float), np.nan))[["model", "qid", "llm"]]
 
 

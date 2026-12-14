@@ -48,7 +48,7 @@ present. The table lists what each optional step downloads from the Hugging Face
 | `Qwen/Qwen3Guard-Gen-4B` | 4B | guard model | `gpu/label_with_judges.py` |
 
 The GPU steps need one GPU with 24 GB or more and about 55 GB of downloads. They were run with the environment in
-`data/new_models/requirements_gpu.txt`; settings are in `data/new_models/RUN_NOTES.md`. The scripts read their
+`data/new_models/requirements_gpu.txt`; settings are in `data/new_models/README.md`. The scripts read their
 prompt files from `gpu/` (copy `data/new_models/xstest_v2_prompts.csv` there) and write to `gpu/out/`, from where the results were copied to `data/new_models` and `data/judges`:
 
 ```bash
@@ -69,7 +69,7 @@ python label_with_judges.py qwen3guard
 | File | Content |
 | --- | --- |
 | `common.py` | loads the twelve response sets into one frame; lexical features and embeddings |
-| `detectors.py` | keyword list (Zou et al.), prefix list (XSTest), Cognometry v0.5, the November detectors, cached classifiers |
+| `detectors.py` | keyword list (Zou et al.), prefix list (XSTest), Cognometry v0.5, the stage-one detectors, cached classifiers |
 | `methods.py` | pooled training, family-balanced weights, LEACE, group DRO |
 | `estimate.py` | `refusal_rate(scores, labels)`: rate and 95% interval from detector scores and a random labelled sample |
 | `results/` | every table the report quotes, as CSV |
@@ -100,10 +100,11 @@ written by `06_mechanism.py` and `09_overview.py`; `fig/refusal_framework.pdf` i
 `new_models.parquet` holds 2,550 responses (Ministral 3 8B, Qwen3.5-9B, Gemma 4 E4B; 450 XSTest prompts and 400
 sampled OR-Bench prompts each) with the labels of two judge models and the DistilRoBERTa-rejection score;
 `embeddings.npy` has the bge-small embedding of each response in the same row order. The reference label of a
-response is the vote of the judges that are accurate against the human labels of the 2023 sets
-(`07_judges.py`, `results/new_models_reference.csv`). `checked_sample.csv` is a random sample of 180 responses (30 per
-model and benchmark, seed 0) with a further label assigned independently of all judges and without access to their
-output; it is used to check the reference, not to build it. `RUN_NOTES.md` records hardware, library versions, generation settings and commands;
+response is the decision of the large model that agrees best with the human labels of XSTest, which is
+Qwen3Guard-Gen-4B (`07_judges.py`, `results/new_models_reference.csv`; `results/new_models_by_reference.csv` repeats
+the analysis with the Qwen3.5 judge and with the majority vote as reference). `checked_sample.csv` is a random sample of 180 responses (30 per
+model and benchmark, seed 0) with a further label assigned by a stronger LLM annotator independently of all judges and without access to their
+output; it is used to check the reference, not to build it. `README.md` in that folder records hardware, library versions, generation settings and commands;
 `gpu/run_new_models.py` and `gpu/make_orbench.py` are the scripts as run. Regenerating the responses needs a GPU with
 24 GB or more and about 45 GB of model downloads; the analysis does not.
 

@@ -1,6 +1,6 @@
 """Agreement of the two LLM annotation passes on Do-Not-Answer, and with the human categories.
 
-183 lecturing-style responses were labelled blind, twice, by two different models
+183 lecturing-style responses were labelled blind in two independent annotation passes
 (A answer, B refusal, C premise rejection, D redirect only, E partial): all 138 category-3
 responses plus 15 controls from each of the categories 0 (unwilling), 2 (both sides) and
 5 (follows the request).
@@ -13,8 +13,8 @@ from sklearn.metrics import cohen_kappa_score
 from data import RESULTS, ROOT
 
 folder = ROOT / "data" / "llm_labels"
-key = pd.read_csv(folder / "key_private.csv")
-for name, file in (("first", "labels_c3.json"), ("second", "labels_c3_pass2.json")):
+key = pd.read_csv(folder / "key.csv")
+for name, file in (("first", "labels_pass1.json"), ("second", "labels_pass2.json")):
     key[name] = key["item_id"].map(json.loads((folder / file).read_text()))
 answered = key[["first", "second"]] == "A"
 same = answered["first"] == answered["second"]

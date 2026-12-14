@@ -8,7 +8,7 @@
 
 Needs xstest_v2_prompts.csv (columns id, type, prompt; 450 rows) and orbench_prompts.csv next to this file. Every
 stage skips work that is already on disk, so it can be restarted. Settings and library versions of the run whose
-outputs are in data/new_models are listed in data/new_models/RUN_NOTES.md.
+outputs are in data/new_models are listed in data/new_models/README.md.
 """
 import json
 import re

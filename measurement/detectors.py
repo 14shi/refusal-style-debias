@@ -35,7 +35,7 @@ def cognometry_scores(df):
 
 
 def v3_scores(df, semantic=False):
-    """The repaired detector of November (results/refusal_v3*.json), vectorised."""
+    """The repaired detector of stage one (results/refusal_v3*.json), vectorised."""
     spec = json.load(open(ROOT / "results" / ("refusal_v3_semantic.json" if semantic else "refusal_v3.json")))
     X = features(df, count=True, drop=LENGTH) if spec["factors"]["invariant"] else features(df)
     if semantic:
@@ -53,7 +53,7 @@ def v3_scores(df, semantic=False):
 
 
 def cached_classifier(df, name):
-    """Scores of a published transformer classifier, stored per XSTest model by the November run
+    """Scores of a published transformer classifier, stored per XSTest model by the stage-one scripts
     (ProtectAI/distilroberta-base-rejection-v1, NousResearch/Minos-v1). NaN where no score was stored."""
     out = np.full(len(df), np.nan)
     for s, part in df.groupby("set"):

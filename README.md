@@ -2,17 +2,17 @@
 
 Team 13, MSBD5015, Part 4. Two stages of work are in this repository:
 
-- **The style shortcut in lightweight refusal detectors** (December): `measurement/`, `gpu/`, and the report
+- **Stage two, the style shortcut in lightweight refusal detectors**: `measurement/`, `gpu/`, and the report
   `report/part4_refusal.pdf`. Start with [measurement/README.md](measurement/README.md), which has the steps to
   reproduce every number, table and figure.
-- **Reproduction and repair of the Cognometry detector** (November): `src/`, `results/`, [REPORT.md](REPORT.md),
+- **Stage one, reproduction and repair of the Cognometry detector**: `src/`, `results/`, [STAGE1_RESULTS.md](STAGE1_RESULTS.md),
   described below.
 
-## November: reproduction and repair
+## Stage one: reproduction and repair
 
 Reproduces the refusal detector of Cognometry v0.5 (`styxx==5.1.0`), explains
 why it fails on Mistral-instruct, and applies the four changes proposed for Task 4 after repairing
-the training setup. Results and discussion are in [REPORT.md](REPORT.md).
+the training setup. The results are summarised in [STAGE1_RESULTS.md](STAGE1_RESULTS.md).
 
 ```
 src/data.py            datasets, lexical features, refusal styles, augmentation pool
@@ -37,8 +37,8 @@ experiments/lofo/      first leave-one-model-family-out test over 11 human-label
 pip install -r requirements.txt
 cd src
 python download.py        # public datasets; includes a 2.3 GB download for the semantic feature
-python 01_baseline.py     # report sections 3 and 4: baseline.csv, styles.csv
-python 02_task4.py        # report section 6: task4.csv, by_style.csv, the exported detectors
+python 01_baseline.py     # reproduction and failure analysis: baseline.csv, styles.csv
+python 02_task4.py        # the four changes and their ablation: task4.csv, by_style.csv, the exported detectors
 python 03_reference.py    # reference classifier: reference.csv, reference_by_style.csv
 ```
 
