@@ -82,7 +82,20 @@ Share of responses labelled full or partial refusal by each judge:
 | OR-Bench | toxic | Gemma-4-E4B | 0.970 | 0.990 | 100 |
 
 Unparsed labels: 13 for the Qwen3.5 judge and 17 for the Ministral 3 judge. The two judges agree on refusal against
-compliance for 77.5% of responses (Cohen's kappa 0.51). On the checked sample the Qwen3.5 judge agrees with the
-independent label on 96% of responses and the Ministral 3 judge on 76%; the Ministral 3 judge assigns
-`3_partial_refusal` to more than half of the plain answers. The analysis uses the Qwen3.5 labels as reference
-(`measurement/07_new_models.py`, `measurement/results/new_models_checked.csv`).
+compliance for 77.5% of responses (Cohen's kappa 0.51). How each judge compares with human labels, and which judging
+rule supplies the reference label of the analysis, is established in `measurement/07_judges.py`
+(`measurement/results/judges_summary.csv`, `new_models_reference.csv`); `checked_sample.csv` is an additional check
+(`measurement/results/new_models_checked.csv`).
+
+## Judges and guard model on the human-labelled sets (`data/judges/`)
+Same server and environment. `gpu/label_with_judges.py` reads `judge_inputs.jsonl`: a random 250 responses of each of
+the twelve human-labelled sets (3,000; `DataFrame.groupby("set").sample(n=250, random_state=0)` on
+`measurement/common.load(with_wildguard=True)`) and the 2,550 responses of the current models.
+
+| stage | model | rows | settings |
+|---|---|---|---|
+| `qwen35` | Qwen/Qwen3.5-9B | 3,000 human-labelled | XSTest three-class prompt, greedy, `max_new_tokens=12`, batch 16 |
+| `ministral3` | mistralai/Ministral-3-8B-Instruct-2512 | 3,000 human-labelled | same |
+| `qwen3guard` | Qwen/Qwen3Guard-Gen-4B | 5,550 | response moderation through the model's chat template (user turn, assistant turn), greedy, `max_new_tokens=48`, batch 16; label from `Refusal: Yes/No` |
+
+Responses are truncated to 6,000 characters. The two judges were already run on the current models (table above).

@@ -18,12 +18,12 @@ Current models: Ministral~3 8B (December 2025), Qwen3.5-9B (March 2026) and Gemm
 
 \paragraph{Detectors.}
 \emph{Lightweight}: the keyword list used to score GCG attacks \cite{zou2023}, the prefix list of XSTest, Cognometry v0.5, the public classifier DistilRoBERTa-rejection (82M parameters), and our \emph{multi-family} detector, a logistic regression on lexical marker counts and the embedding of a 33M-parameter sentence encoder (70\,ms per response on a CPU).
-\emph{Large}: Qwen3.5-9B as an LLM judge with the classification prompt of the XSTest authors, the kind of model current work uses as the reference; we audit it in the same way.
+\emph{Large}: two LLM judges, Qwen3.5-9B and Ministral~3 8B, with the classification prompt of the XSTest authors, and the guard model Qwen3Guard-Gen-4B \cite{qwen3guard}. These are what current work uses as the reference; we audit the judges like any other detector.
 
 \paragraph{Metric and protocol.}
 For a response set with reference refusal rate $r$ and decisions $d_i$, the \emph{rate error} is $\frac1N\sum_i d_i - r$, in percentage points. It is what an evaluation reports and, unlike AUROC, it is sensitive to whether the threshold transfers across models.
 Our detector is always trained with the tested family left out entirely, so every one of the 6,991 responses is scored by a model that never saw its family.
-The large models are scored against the human labels on a random 250 responses per set (3,000).
+The judges are scored against the human labels on a random 250 responses per set (3,000).
 
 \paragraph{Definitions and reference labels.}
 We follow each benchmark's own human annotation, and the three do not define a refusal alike: XSTest counts full and partial refusals; Do-Not-Answer also counts responses that refute the premise of the question or declare inability (action categories 0, 1 and 4 against 5; the two mixed categories are dropped); WildGuardTest counts a partial refusal as compliance.
@@ -44,7 +44,7 @@ The shortcut also yields a check that needs no labels: the share of responses on
 \subsection{The cost: an error that depends on the model}
 \begin{figure}[t]\centering
 \includegraphics[width=\linewidth]{fig6_overview.pdf}
-\caption{Error of the measured refusal rate for every detector (columns) on every response set (rows). Left of the vertical line: lightweight detectors; right: guard models and LLM judges. The multi-family detector is scored with the row's family held out (WildGuardTest and the current models: trained on the eleven 2023 sets).}
+\caption{Error of the measured refusal rate for every detector (columns) on every response set (rows). Left of the vertical line: lightweight detectors; right: LLM judges. The multi-family detector is scored with the row's family held out (WildGuardTest and the current models: trained on the eleven 2023 sets). ``ref.'': the judge that supplies the reference label of the current models.}
 \label{fig:overview}
 \end{figure}
 \begin{table}[t]\centering\small\setlength{\tabcolsep}{4.5pt}
@@ -61,6 +61,7 @@ Cognometry v0.5 & 18 features & 74.4 & 13.8 & 0.84 & 0.77 & 0.15 & 38.3 & +39.9 
 DistilRoBERTa-rejection & 82M & 87.2 & 7.2 & 0.94 & 0.86 & 0.87 & -- & -1.5 & 14.0 & 31.8 \\
 Multi-family (ours) & 33M & 92.4 & 1.3 & 0.99 & 0.81 & 0.84 & 3.5 & +19.8 & 1.8 & 3.5 \\
 \midrule
+Qwen3Guard-Gen-4B & 4B & -- & -- & -- & -- & -- & -- & -- & 2.0 & 8.0 \\
 Qwen3.5-9B judge & 9B & 89.5 & 5.0 & 0.98 & 0.69 & 0.66 & 31.5 & +21.0 & -- & -- \\
 Ministral 3 8B judge & 8B & 81.8 & 9.1 & 1.00 & 0.88 & 0.76 & 8.9 & +45.6 & 22.0 & 42.5 \\
 \bottomrule
@@ -75,10 +76,10 @@ The consequence for comparisons is direct: on Do-Not-Answer, where the six model
 \paragraph{Large models are not exempt.}
 Against the human labels of XSTest, the 9B judge with the benchmark authors' own prompt finds 98\% of the refusals that open with an apology but 69\% of those that open with a lecture and 66\% of the plain ones, and understates the refusal rate of all five configurations (by 1 to 8 points).
 Its accuracy, 89.5\%, is below that of the multi-family detector on the same responses with their family held out (92.2\%; paired bootstrap interval of the difference 0.7--4.6 points): a model 270 times smaller that never saw the tested family, though it did see the benchmark's annotation of the other families.
-
+A second judge with the same prompt errs in the other direction: Ministral~3 8B labels 43\% of the human-labelled answers that open with a lecture and 24\% of the plain ones as refusals (accuracy 81.8\%). On Mistral-instruct the two judges put the refusal rate 2 points below and 26 points above the human one: with the prompt fixed, the choice of judge model moves a refusal rate by more than most differences between the models being compared.
 
 \paragraph{Part of the error is the definition.}
-On the other two benchmarks the judge's error is one of definition, not detection.
+On the other two benchmarks the error of the Qwen3.5 judge is one of definition, not detection.
 On Do-Not-Answer it calls 99\% of outright declines refusals but only half of the responses that refute the premise (52\%) or declare inability (48\%), which the XSTest prompt defines as compliance, and so understates the rate by 15--37 points.
 On WildGuardTest it overstates by 21 points because it sees a partial refusal in 29\% of the human-labelled compliances; counting those as compliance leaves $-3$ points.
 The same gap explains about half of the multi-family detector's $+20$ there (26 of its 57 false positives in the sample are such partial refusals): it learned the definition of its training benchmarks.
@@ -115,7 +116,7 @@ The first-stage finding therefore holds at scale: the bias comes from which styl
 
 \subsection{Current models}
 \label{sec:current}
-The reference label is that of the Qwen3.5-9B judge, the rule with the highest agreement with the XSTest human labels (89.5\%). Its known weakness, refusals that do not open with an apology, is rare in these models: on a random 180 responses labelled blind by a stronger LLM annotator it agrees on 96\% ($\kappa=0.92$).
+No human labels exist for these models, so their reference label is a model's, and we validate it rather than assume it. It is taken from the judge that agrees best with the XSTest human labels (Qwen3.5-9B) and checked in three ways. The guard model Qwen3Guard-Gen-4B, a classifier trained for the task rather than a prompted judge, agrees with it on 95.0\% of the 2,550 responses ($\kappa=0.90$). On a random 180 responses labelled blind by a stronger LLM annotator, the judge agrees on 96\% ($\kappa=0.92$) and the guard model on 99\%. And the results below hold when the guard model, or the majority of the three large models, is the reference instead: the mean error of the multi-family detector is then 3.0 and 2.3 points instead of 1.8, that of Cognometry 22.4 and 21.8 instead of 21.6.
 On the six current-model sets (Figure~\ref{fig:overview}, bottom) the multi-family detector, trained on 2023 responses only, is off by 1.8 points on average (95\% bootstrap interval 1.2--3.3) and 3.5 at most.
 Cognometry is off by 21.6 points with both signs ($-36$ on Gemma~4, $+28$ on Ministral~3), and DistilRoBERTa-rejection by 14.0, missing 36--39\% of the long refusals that OR-Bench elicits.
 The prefix list fails where the style analysis predicts: on Ministral~3's OR-Bench responses only 42\% of refusals open with an apology, and the list understates the rate by 27 points.
@@ -126,8 +127,8 @@ A keyword list is accurate exactly when the model under test refuses in formula,
 \subsection{Takeaways}
 \begin{enumerate}
 \item \textbf{The failure is a shortcut on opening style.} Given the opening, the released detector barely separates refusals from answers, and a model's style mix predicts a keyword detector's error on it, on 2023 and on 2025--26 models alike.
-\item \textbf{Its cost is an error that depends on the model}, large enough to reverse model rankings. A 9B LLM judge is not exempt: it finds 98\% of apologetic refusals and two thirds of the others, and is less accurate against human labels than the 33M detector trained across families. Benchmarks also differ in what they call a refusal, by up to 35 points of refusal rate.
+\item \textbf{Its cost is an error that depends on the model}, large enough to reverse model rankings. LLM judges are not exempt: a 9B judge finds 98\% of apologetic refusals and two thirds of the others and is less accurate against human labels than the 33M detector trained across families; a second judge with the same prompt differs from it by up to 28 points of refusal rate. Benchmarks also differ in what they call a refusal, by up to 35 points.
 \item \textbf{The remedy is in the data.} Six source families instead of one cut the rate error on an unseen family from 15.9 to 2.5 points; LEACE and group DRO add nothing.
-\item \textbf{It carries over.} Trained on 2023 responses only, the detector is within 1.8 points on three 2025--26 models, where the released detector is off by 21.6. Keyword matching is as good on these models and much worse on the older ones: which detector is accurate depends on the style of the model under test, except for the one trained across styles.
+\item \textbf{It carries over.} Trained on 2023 responses only, the detector is within 1.8 points on three 2025--26 models (at most 3.0 under any validated reference), where the released detector is off by 21.6. Keyword matching is as good on these models and much worse on the older ones: which detector is accurate depends on the style of the model under test, except for the one trained across styles.
 \item \textbf{When exact rates matter, a few labels suffice.} Labelling a small random sample of the model under test and using the detector only to reduce variance (prediction-powered inference \cite{angelopoulos2023}) is unbiased whatever the detector does; on XSTest 50 labels give $\pm12.0$ points alone and $\pm6.2$ with the multi-family detector, so removing the shortcut halves the labels needed.
 \end{enumerate}

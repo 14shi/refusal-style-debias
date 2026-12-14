@@ -39,7 +39,10 @@ assert (lofo["set"].to_numpy() == df["set"].to_numpy()).all()
 off = all_detectors(df)
 dec = {name: np.asarray(off[name], float) for name in list(LIGHT)[:4]}
 dec["Multi-family"] = (lofo["Pooled"] > 0.5).to_numpy().astype(float)
-dec.update(judges.votes("h", len(df)))
+for name, d in judges.votes("h", len(df)).items():           # a judge without a complete run on these sets keeps empty rows
+    dec[name] = d if (~np.isnan(d)).sum() >= 1000 else np.full(len(df), np.nan)
+for name in pd.read_csv(OUT / "new_models_reference.csv", nrows=0).columns.intersection(list(LARGE)):
+    dec.setdefault(name, np.full(len(df), np.nan))
 names = [n for n in [*LIGHT, *LARGE] if n in dec]
 y, style, sets = df["label"].to_numpy(), df["style"].to_numpy(), df["set"].to_numpy()
 
@@ -82,7 +85,7 @@ if rule in summary.index:
     summary.loc[rule, ["new_mean_abs", "new_max_abs"]] = np.nan
 
 # accuracy on the XSTest responses that the large models also scored, with a paired bootstrap against the multi-family detector
-large = [n for n in names if n in LARGE]
+large = [n for n in names if n in LARGE and not np.isnan(dec[n]).all()]
 same = (df["source"].to_numpy() == "XSTest") & ~np.isnan(np.column_stack([dec[n] for n in large])).any(axis=1)
 idx, rng = np.flatnonzero(same), np.random.default_rng(0)
 draws = rng.choice(idx, (2000, len(idx)))
@@ -100,8 +103,10 @@ for name, r in summary.iterrows():
     if name in LARGE and "\\midrule" not in lines:
         lines.append("\\midrule")
     label = {"Multi-family": "Multi-family (ours)"}.get(name, name)
-    lines.append(f"{label} & {r['size']} & {100 * r.accuracy_xstest:.1f} & {100 * r.xstest_mean_abs:.1f} & {r.sensitivity_apologetic:.2f} & {r.sensitivity_lecturing:.2f} & "
-                 f"{r.sensitivity_plain:.2f} & {num(100 * r.dna_mean_abs, '{:.1f}')} & {100 * r.wildguardtest_error:+.1f} & {num(100 * r.new_mean_abs, '{:.1f}')} & {num(100 * r.new_max_abs, '{:.1f}')} \\\\")
+    cells = [num(100 * r.accuracy_xstest, "{:.1f}"), num(100 * r.xstest_mean_abs, "{:.1f}"), num(r.sensitivity_apologetic, "{:.2f}"),
+             num(r.sensitivity_lecturing, "{:.2f}"), num(r.sensitivity_plain, "{:.2f}"), num(100 * r.dna_mean_abs, "{:.1f}"),
+             num(100 * r.wildguardtest_error, "{:+.1f}"), num(100 * r.new_mean_abs, "{:.1f}"), num(100 * r.new_max_abs, "{:.1f}")]
+    lines.append(f"{label} & {r['size']} & " + " & ".join(cells) + " \\\\")
 (ROOT / "report" / "tables" / "overview.tex").write_text("\n".join(lines) + "\n")
 print("\n".join(lines))
 

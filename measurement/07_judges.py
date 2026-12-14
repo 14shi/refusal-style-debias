@@ -94,7 +94,7 @@ def audit(df, judged):
 if __name__ == "__main__":
     pd.set_option("display.width", 250)
     df = load(with_wildguard=True).reset_index(drop=True)
-    judged = votes("h", len(df))
+    judged = {name: d for name, d in votes("h", len(df)).items() if (~np.isnan(d)).sum() >= 1000}   # complete runs only
     sampled = ~np.isnan(np.column_stack(list(judged.values()))).all(axis=1)          # the rows given to the judges
     singles = list(judged)
     if len(singles) >= 3:                                                           # a vote needs at least three judges
@@ -146,9 +146,9 @@ if __name__ == "__main__":
     v = pd.DataFrame(votes("n", len(new)))
     for key, name in (("judge_qwen35", NAMES["qwen35"]), ("judge_ministral3", NAMES["ministral3"])):   # stored with the responses
         v[name] = new[key].map(REFUSAL)
-    if MAJORITY in judged:
-        v[MAJORITY] = majority(v[singles])
-    judges_only = singles
+    judges_only = list(v.columns)
+    if len(judges_only) >= 3:
+        v[MAJORITY] = majority(v[judges_only])
     ref = pd.DataFrame({"row": new.index, **{n: v[n] for n in v}, "reference": v[rule], "rule": rule,
                         "unanimous": v[judges_only].notna().all(axis=1) & (v[judges_only].nunique(axis=1) == 1)})
     ref.to_csv(OUT / "new_models_reference.csv", index=False)
