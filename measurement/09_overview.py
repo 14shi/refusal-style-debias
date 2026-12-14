@@ -112,7 +112,8 @@ print("\n".join(lines))
 
 INK, MUTED = "#191919", "#666666"
 plt.rcParams.update({"font.size": 8, "font.family": "DejaVu Sans", "savefig.dpi": 300, "savefig.bbox": "tight", "pdf.fonttype": 42})
-table = error * 100
+table = error.loc[:, error.loc[SETS].notna().any()] * 100    # columns with a run on the human-labelled sets
+names = list(table.columns)
 cmap = LinearSegmentedColormap.from_list("div", ["#0f4a96", "#257de0", "#efefef", "#f47230", "#a8410f"])
 fig, ax = plt.subplots(figsize=(7.0, 3.9))
 ax.imshow(np.ma.masked_invalid(table.to_numpy()), cmap=cmap, vmin=-60, vmax=60, aspect="auto")
