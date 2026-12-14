@@ -1,8 +1,8 @@
 \section{Refusal Style Debiasing}
 \label{sec:refusal}
 
-The reproduced refusal detector fails on Mistral-instruct (AUC 0.60). We show
-that this failure is an instance of shortcut learning: trained on the
+The refusal detector of Cognometry \cite{cognometry2026} fails on
+Mistral-instruct (AUC 0.60 in our reproduction). We show that this failure is an instance of shortcut learning: trained on the
 responses of a single model, the detector learns \emph{how} that model opens a
 refusal rather than \emph{whether} a response is one, a pattern also reported
 for safety guard models \cite{feng2026refusalcue} and for keyword-based scoring
@@ -26,18 +26,34 @@ main result of each step (b).}
 \label{fig:refusal-framework}
 \end{figure*}
 
-\subsection{Setup}
+\subsection{Method and Setup}
+\label{sec:refusal-method}
 
+\paragraph{Multi-family detector.}
+The detector (Figure~\ref{fig:refusal-framework}a) stays in the weight class of
+the released one. A response is represented by the released lexical features,
+without the three length features, and by its embedding from a 33M-parameter
+sentence encoder; a class-balanced logistic regression is fitted on the
+human-labelled responses of several model families. The decision threshold is
+fixed at 0.5 for every model, and inference runs on a CPU without any LLM call.
+The design follows from the four changes proposed for this task (robust
+scaling, clipping, augmentation with lecturing refusals and style routing):
+only augmentation matters, since removing it lowers the AUC on Mistral-instruct
+from 0.78 to 0.63 while removing any of the other three leaves it unchanged,
+and lexical features saturate near 0.8 even with diverse training data. The
+bias therefore lies in the training data, and the remaining gap in the
+features.
+
+\paragraph{Evaluation.}
 Human refusal labels are taken from XSTest \cite{rottger2024xstest} and
 Do-Not-Answer \cite{wang2024donotanswer} (eleven response sets, seven model
 families), with WildGuardTest \cite{han2024wildguard} as an additional held-out
 set; three current models (Ministral~3 8B, Qwen3.5-9B, Gemma~4 E4B) are run on
-XSTest and OR-Bench \cite{cui2025orbench} prompts. We compare five lightweight
-detectors, namely the keyword list of Zou et al.\ \cite{zou2023universal}, the
-XSTest prefix list, the released detector (Cognometry v0.5),
-DistilRoBERTa-rejection and our \emph{multi-family} detector
-(Figure~\ref{fig:refusal-framework}a), with three large models of the kind used
-as references in current work: the guard model Qwen3Guard-Gen-4B
+XSTest and OR-Bench \cite{cui2025orbench} prompts. The multi-family detector is
+compared with four lightweight detectors, namely the keyword list of Zou et
+al.\ \cite{zou2023universal}, the XSTest prefix list, the released detector
+(Cognometry v0.5) and DistilRoBERTa-rejection, and with three large models of
+the kind used as references in current work: the guard model Qwen3Guard-Gen-4B
 \cite{qwen3guard2025} and two LLM judges (Qwen3.5-9B, Ministral~3 8B) with the
 XSTest classification prompt. The metric is the \emph{rate error}, the measured
 minus the reference refusal rate of a response set in percentage points; unlike
@@ -61,7 +77,8 @@ set.}
 We classify each response by its opening as \emph{apology}, \emph{lecture} (a
 normative statement) or \emph{plain}. Conditional on the opening, the output of
 Cognometry is nearly independent of the label: within each style it flags
-refusals and compliant answers at almost the same rate. The prefix list finds
+refusals and compliant answers at almost the same rate (86\% against 89\% for
+apology, 80\% against 85\% for lecture, 33\% against 35\% for plain). The prefix list finds
 every refusal that opens with an apology but 43\% of those that open with a
 lecture (Figure~\ref{fig:refusal-mechanism}a). If style drives the error, the
 error on an unseen model should be predictable from its style mix alone, and it
