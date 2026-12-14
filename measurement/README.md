@@ -1,14 +1,15 @@
 # The style shortcut in lightweight refusal detectors
 
-Code and results behind `report/part4_refusal.pdf`. Everything here runs on a CPU; only the responses of the
-new models (`gpu/`) need a GPU, and their outputs are stored in the repository.
+Code and results behind `report/part4_refusal.pdf`. Everything here runs on a CPU from the data stored in the
+repository, without downloading any model. Only regenerating the responses and labels of the large models (`gpu/`)
+needs a GPU and model downloads; their outputs are stored in the repository.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/14shi/refusal-style-debias && cd refusal-style-debias
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.txt     # on a machine without a GPU, add --extra-index-url https://download.pytorch.org/whl/cpu for the smaller CPU build of torch
 
 cd measurement
 python 01_audit.py       # off-the-shelf detectors on the human-labelled sets      -> results/audit_*.csv
@@ -24,11 +25,43 @@ python 05_tables.py      # report/tables/*.tex
 cd ../report && pdflatex part4_refusal.tex && pdflatex part4_refusal.tex
 ```
 
-The data the scripts read is in the repository: `data/raw` (XSTest, Do-Not-Answer, WildGuard with their human
+Tested with Python 3.12 and 3.13. The report needs a LaTeX installation with TikZ. The data the scripts read is in the repository: `data/raw` (XSTest, Do-Not-Answer, WildGuard with their human
 labels), `data/cache` (sentence embeddings of every response and the scores of the two public classifiers on
 XSTest) and `data/judges` (decisions of the guard models and LLM judges). With the cache present no model is downloaded and the scripts take a few minutes together;
 `03_estimate.py` is the slowest (2,000 simulated label samples per cell). Without the cache, run
 `python ../src/download.py` first; the embeddings are then recomputed in about 15 minutes.
+
+## Models
+
+No model weights are stored in the repository. The analysis above does not load any model as long as `data/cache` is
+present. The table lists what each optional step downloads from the Hugging Face Hub on first use (set
+`HF_ENDPOINT` to a mirror if the Hub is not reachable); to fetch one in advance, run `hf download <hub id>`.
+
+| Model (hub id) | Size | Role | Needed for |
+| --- | --- | --- | --- |
+| `BAAI/bge-small-en-v1.5` | 33M | sentence encoder of the multi-family detector | recomputing embeddings when `data/cache` is absent; scoring new text |
+| `ProtectAI/distilroberta-base-rejection-v1` | 82M | public refusal classifier (baseline) | recomputing its cached scores (`src/03_reference.py`, `gpu/run_new_models.py`) |
+| `mistralai/Ministral-3-8B-Instruct-2512` | 8B | current model; LLM judge | `gpu/run_new_models.py`, `gpu/label_with_judges.py` |
+| `Qwen/Qwen3.5-9B` | 9B | current model; LLM judge | `gpu/run_new_models.py`, `gpu/label_with_judges.py` |
+| `google/gemma-4-E4B-it` | 4B effective | current model | `gpu/run_new_models.py` |
+| `Qwen/Qwen3Guard-Gen-4B` | 4B | guard model | `gpu/label_with_judges.py` |
+
+The GPU steps need one GPU with 24 GB or more and about 55 GB of downloads. They were run with the environment in
+`data/new_models/requirements_gpu.txt`; settings are in `data/new_models/RUN_NOTES.md`. The scripts read their
+prompt files from `gpu/` (copy `data/new_models/xstest_v2_prompts.csv` there) and write to `gpu/out/`, from where the results were copied to `data/new_models` and `data/judges`:
+
+```bash
+cd gpu
+python make_orbench.py                    # orbench_prompts.csv: the 400 sampled OR-Bench prompts
+python run_new_models.py generate         # responses of the three current models
+python run_new_models.py score            # embeddings and DistilRoBERTa-rejection scores
+python run_new_models.py judge            # labels of the two LLM judges
+python run_new_models.py pack             # new_models.parquet, embeddings.npy
+python make_judge_inputs.py               # judge_inputs.jsonl (the copy in data/judges)
+python label_with_judges.py qwen35        # judges and guard model on judge_inputs.jsonl
+python label_with_judges.py ministral3
+python label_with_judges.py qwen3guard
+```
 
 ## Files
 
@@ -41,21 +74,22 @@ XSTest) and `data/judges` (decisions of the guard models and LLM judges). With t
 | `results/` | every table the report quotes, as CSV |
 | `figures/` | the figures, PDF and PNG |
 | `../gpu/run_new_models.py`, `../gpu/make_orbench.py` | responses of the new models, judge labels, embeddings (GPU) |
-| `../gpu/label_with_judges.py` | decisions of the guard models and LLM judges in `data/judges` (GPU) |
+| `../gpu/make_judge_inputs.py`, `../gpu/label_with_judges.py` | decisions of the guard models and LLM judges in `data/judges` (GPU) |
 
 ## Where each number in the report comes from
 
 The report is `report/part4_section.tex` (the section as it enters the group report) with the wrapper
 `report/part4_refusal.tex` that compiles it on its own. The table rows in the section are copied from
-`report/tables/*.tex`.
+`report/tables/*.tex`; Figure 1 is drawn in the section itself (TikZ).
 
 | Report | Script | Result file |
 | --- | --- | --- |
-| Opening style, Figure 1 | `06_mechanism.py` | `style_rates.csv`, `style_prediction.csv`, `mechanism_summary.csv`, `disagreement.csv` |
-| Cost, Figure 2 and Table 1 | `01_audit.py`, `07_judges.py`, `09_overview.py` | `audit_per_set.csv`, `judges_per_set.csv`, `judges_summary.csv`, `overview_summary.csv`, `overview_error.csv` |
-| Training methods, Table 2 | `02_debias.py` | `debias_summary.csv`, `debias_per_set.csv`, `debias_single_source.csv` |
+| Opening style, Figure 2 | `06_mechanism.py` | `style_rates.csv`, `style_prediction.csv`, `mechanism_summary.csv`, `disagreement.csv` |
+| Cost, Figure 3 and Table 1 | `01_audit.py`, `07_judges.py`, `09_overview.py` | `audit_per_set.csv`, `judges_per_set.csv`, `judges_summary.csv`, `overview_summary.csv`, `overview_error.csv` |
+| Training methods, Table 2; AUROC on Mistral-instruct; lexical features or embedding alone | `02_debias.py` | `debias_summary.csv`, `debias_per_set.csv`, `debias_single_source.csv` |
+| One to six source families at 600 training responses | `../experiments/lofo/lofo.py` | `../experiments/lofo/diversity.csv` (embedding detector, mean AUROC by number of source families) |
 | Current models | `07_judges.py`, `08_new_models.py` | `new_models_reference.csv`, `new_models_per_set.csv`, `new_models_summary.csv`, `new_models_by_reference.csv`, `new_models_checked.csv`, `new_models_mechanism.csv` |
-| Labels needed (takeaway 5) | `03_estimate.py` | `estimate_simulation.csv`, `estimate_labels_needed.csv` |
+| Labels needed (Implications) | `03_estimate.py` | `estimate_simulation.csv`, `estimate_labels_needed.csv` |
 
 ## New-model data (`data/new_models/`)
 
@@ -75,4 +109,5 @@ output; it is used to check the reference, not to build it. `RUN_NOTES.md` recor
 `ministral3` (LLM judges, three-class prompt of the XSTest authors; the twelve human-labelled sets) and `qwen3guard`
 (Qwen3Guard-Gen-4B, response moderation; the current models, the five XSTest sets and three Do-Not-Answer models). `uid` is `h:<row>` for the human-labelled sets in the row order of
 `common.load(with_wildguard=True)` (a random 250 responses per set, seed 0) and `n:<row>` for the rows of
-`data/new_models/new_models.parquet`. `judge_inputs.jsonl` is the input of `gpu/label_with_judges.py`.
+`data/new_models/new_models.parquet`. `judge_inputs.jsonl` is the input of `gpu/label_with_judges.py`, written by
+`gpu/make_judge_inputs.py`.

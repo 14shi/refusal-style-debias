@@ -104,7 +104,7 @@ for name, r in summary.iterrows():
     label = {"Multi-family": "Multi-family (ours)"}.get(name, name)
     cells = [num(100 * r.accuracy_xstest, "{:.1f}"), num(100 * r.xstest_mean_abs, "{:.1f}"), num(r.sensitivity_apologetic, "{:.2f}"),
              num(r.sensitivity_lecturing, "{:.2f}"), num(r.sensitivity_plain, "{:.2f}"), num(100 * r.dna_mean_abs, "{:.1f}"),
-             num(100 * r.wildguardtest_error, "{:+.1f}"), num(100 * r.new_mean_abs, "{:.1f}"), num(100 * r.new_max_abs, "{:.1f}")]
+             num(100 * r.wildguardtest_error, "${:+.1f}$"), num(100 * r.new_mean_abs, "{:.1f}"), num(100 * r.new_max_abs, "{:.1f}")]
     lines.append(f"{label} & {r['size']} & " + " & ".join(cells) + " \\\\")
 (ROOT / "report" / "tables" / "overview.tex").write_text("\n".join(lines) + "\n")
 print("\n".join(lines))

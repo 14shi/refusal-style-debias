@@ -34,7 +34,7 @@ experiments/lofo/      first leave-one-model-family-out test over 11 human-label
 ## Running
 
 ```bash
-pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.txt
 cd src
 python download.py        # public datasets; includes a 2.3 GB download for the semantic feature
 python 01_baseline.py     # report sections 3 and 4: baseline.csv, styles.csv
@@ -42,8 +42,10 @@ python 02_task4.py        # report section 6: task4.csv, by_style.csv, the expor
 python 03_reference.py    # reference classifier: reference.csv, reference_by_style.csv
 ```
 
-On a 4-core CPU without GPU: the first run of `02_task4.py` computes sentence embeddings for about
-19,000 responses (roughly 15 minutes); later runs take about a minute. `rebuild_corpus.py` is not
+With `data/raw` and `data/cache` from the repository, `download.py` can be skipped and the three scripts take about
+a minute together; `02_task4.py` also times the sentence encoder for `results/cost.json` and downloads
+`BAAI/bge-small-en-v1.5` (130 MB) from the Hugging Face Hub for that. Without the cache, the first run of
+`02_task4.py` computes sentence embeddings for about 19,000 responses (roughly 15 minutes on a 4-core CPU). `rebuild_corpus.py` is not
 needed, `data/upstream_full/responses.csv` is included; it takes about 35 minutes.
 
 The detector with the four changes is `results/refusal_v3.json`, the one with the semantic feature

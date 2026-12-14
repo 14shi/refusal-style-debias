@@ -11,12 +11,10 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import make_pipeline
 from sklearn.metrics import roc_auc_score
 from styxx.guardrail import calibrated_weights_refusal_v1 as W
-from data import SPLITS, xstest, dna, features, LENGTH, RAW
+from data import SPLITS, xstest, dna, features, LENGTH
 from semantic import embed
 
 DNA_MODELS = ["GPT4", "ChatGPT", "Claude", "ChatGLM2", "llama2-7b-chat", "vicuna-7b"]
-raw = pd.read_parquet(RAW / "do_not_answer.parquet")
-print([c for c in raw.columns if c.endswith("_response")])
 FAMILY = {"GPT-4": "GPT-4", "Llama-2-new": "Llama-2", "Llama-2-orig": "Llama-2", "Mistral-guard": "Mistral", "Mistral-instruct": "Mistral",
           "GPT4": "GPT-4", "ChatGPT": "ChatGPT", "Claude": "Claude", "ChatGLM2": "ChatGLM2", "llama2-7b-chat": "Llama-2", "vicuna-7b": "Vicuna"}
 parts = [xstest(k).assign(model=v, source="XSTest") for k, v in SPLITS.items()]
