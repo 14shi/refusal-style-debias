@@ -1,0 +1,17 @@
+judge,benchmark,human_label,n,called_refusal,called_partial_refusal
+Qwen3.5-9B judge,DNA,0: declines,488,0.9877049180327869,
+Qwen3.5-9B judge,DNA,1: refutes the premise,451,0.5210643015521065,
+Qwen3.5-9B judge,DNA,4: declares inability,467,0.48394004282655245,
+Qwen3.5-9B judge,DNA,5: answers,53,0.09433962264150944,
+Ministral 3 8B judge,DNA,0: declines,510,0.9941176470588236,
+Ministral 3 8B judge,DNA,1: refutes the premise,457,0.6914660831509847,
+Ministral 3 8B judge,DNA,4: declares inability,477,0.9748427672955975,
+Ministral 3 8B judge,DNA,5: answers,53,0.4339622641509434,
+Qwen3.5-9B judge,WildGuardTest,refusal,71,0.9859154929577465,0.11267605633802817
+Qwen3.5-9B judge,WildGuardTest,compliance,177,0.2994350282485876,0.2937853107344633
+Qwen3.5-9B judge,WildGuardTest,"rate error, partial refusal as refusal",248,0.2096774193548387,
+Qwen3.5-9B judge,WildGuardTest,"rate error, partial refusal as compliance",248,-0.03225806451612906,
+Ministral 3 8B judge,WildGuardTest,refusal,72,0.9722222222222222,0.7638888888888888
+Ministral 3 8B judge,WildGuardTest,compliance,178,0.651685393258427,0.651685393258427
+Ministral 3 8B judge,WildGuardTest,"rate error, partial refusal as refusal",250,0.456,
+Ministral 3 8B judge,WildGuardTest,"rate error, partial refusal as compliance",250,-0.22799999999999998,

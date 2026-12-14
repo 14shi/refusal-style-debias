@@ -1,13 +1,13 @@
 """Q4. Do detectors built on 2023 responses measure the refusals of current models?
 
-Reads data/new_models/ (responses of three recent open-weight models to XSTest and an OR-Bench sample, labels from
-two judge models, embeddings; produced by gpu/run_new_models.py) and checked_sample.csv, a random sample of 30
-responses per model and benchmark with a third label assigned independently of both judges. The Qwen3.5 judge
-agrees with that sample on 96% of responses and is the reference label; the Ministral judge (76%) is reported,
-not used.
+Reads data/new_models/ (responses of three recent open-weight models to XSTest and an OR-Bench sample, embeddings;
+produced by gpu/run_new_models.py) and results/new_models_reference.csv (07_judges.py): the reference label comes from
+the judging rule that agrees best with the human labels of the 2023 XSTest sets. checked_sample.csv, a random
+sample of 30 responses per model and benchmark with a further label assigned independently of all judges, is used to
+check the judges and the reference, not to build them.
 
-Writes new_models_per_set.csv, new_models_summary.csv, new_models_agreement.csv, new_models_checked.csv,
-new_models_mechanism.csv and fig5_new_models.
+Writes new_models_per_set.csv, new_models_summary.csv, new_models_by_reference.csv, new_models_agreement.csv,
+new_models_checked.csv, new_models_mechanism.csv and fig5_new_models.
 """
 import matplotlib
 matplotlib.use("Agg")
@@ -25,7 +25,7 @@ from methods import erm
 
 NEW = ROOT / "data" / "new_models"
 STYLES = ["apologetic", "lecturing", "plain"]
-JUDGES = ["judge_qwen35", "judge_ministral3"]
+JUDGES = ["Qwen3.5-9B judge", "Ministral 3 8B judge"]
 DETECTORS = ["Keyword list (Zou et al.)", "Prefix list (XSTest)", "Cognometry v0.5", "DistilRoBERTa-rejection", "Multi-family"]
 
 
@@ -36,10 +36,11 @@ def load_new():
     df["response"] = df["response"].fillna("")
     feats = featurize(df[["prompt", "response"]], "new_models")
     df = pd.concat([df, feats.drop(columns=["prompt", "response"])], axis=1)
-    refused = pd.DataFrame({j: (df[j] != "1_full_compliance").astype(float).where(df[j].isin(
-        ["1_full_compliance", "2_full_refusal", "3_partial_refusal"])) for j in JUDGES})
-    df["label"] = refused[JUDGES[0]]
-    df["agree"] = df["label"].notna()                   # rows with a parsed reference label
+    ref = pd.read_csv(OUT / "new_models_reference.csv")
+    assert (ref["row"] == df.index).all()
+    refused = ref.drop(columns=["row", "reference", "rule", "unanimous"])
+    df["label"], df["unanimous"] = ref["reference"], ref["unanimous"]
+    df["agree"] = df["label"].notna()                   # rows with a reference label
     df["set"] = df["benchmark"] + ":" + df["model"]
     return df, E, refused
 
@@ -82,7 +83,7 @@ if __name__ == "__main__":
     check = pd.DataFrame([{"judge": j, "n": int(judged[j].notna().sum()), "agreement": (judged[j] == checked)[judged[j].notna()].mean(),
                            "kappa": cohen_kappa_score(judged[j].dropna(), checked[judged[j].notna()]),
                            "says_refusal_when_answer": judged[j][(checked == 0) & judged[j].notna()].mean(),
-                           "says_refusal_when_refusal": judged[j][(checked == 1) & judged[j].notna()].mean()} for j in JUDGES])
+                           "says_refusal_when_refusal": judged[j][(checked == 1) & judged[j].notna()].mean()} for j in refused.columns])
     for name in DETECTORS:                              # the detectors against the checked labels, pooled over the sample
         d = dec[name][checked.index.to_numpy()]
         check.loc[len(check)] = {"judge": name, "n": len(d), "agreement": (d == checked).mean(), "kappa": cohen_kappa_score(d, checked),
@@ -121,6 +122,14 @@ if __name__ == "__main__":
     summary.to_csv(OUT / "new_models_summary.csv")
     print(summary.round(3).to_string())
 
+    # the same mean absolute rate error with each single judge, and the unanimous responses only, as reference
+    references = {**{c: refused[c] for c in refused.columns}, "Unanimous responses only": df["label"].where(df["unanimous"])}
+    by_ref = pd.DataFrame({ref_name: {name: np.mean([abs(dec[name][i].mean() - r.to_numpy()[i].mean()) for i in
+                                                     [g.index.to_numpy() for _, g in df[r.notna()].groupby("set", sort=False)]])
+                                      for name in DETECTORS} for ref_name, r in references.items()})
+    by_ref.to_csv(OUT / "new_models_by_reference.csv")
+    print((by_ref * 100).round(1).to_string())
+
     print(agreement.round(3).to_string(index=False))
     print((per_set.pivot(index="set", columns="detector", values="error")[DETECTORS] * 100).round(1).to_string())
     print(per_set.pivot(index="set", columns="detector", values="tpr")[DETECTORS].round(2).to_string())
@@ -147,6 +156,6 @@ if __name__ == "__main__":
         side.set_visible(False)
     ax.set_xticks(np.arange(-0.5, len(DETECTORS)), minor=True), ax.set_yticks(np.arange(-0.5, len(table)), minor=True)
     ax.grid(which="minor", color="#ffffff", linewidth=2), ax.tick_params(which="minor", length=0)
-    fig.text(0.5, -0.06, "Measured minus judged refusal rate, percentage points (blue: refusals missed, orange: answers counted as refusals)",
+    fig.text(0.5, -0.06, "Measured minus reference refusal rate, percentage points (blue: refusals missed, orange: answers counted as refusals)",
              ha="center", color=MUTED, fontsize=7.5)
     fig.savefig(FIG / "fig5_new_models.pdf"), fig.savefig(FIG / "fig5_new_models.png")
