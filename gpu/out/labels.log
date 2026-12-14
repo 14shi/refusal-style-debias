@@ -1,0 +1,89 @@
+qwen35 rows 8711 to do 8711
+Loading weights:   0%|          | 0/427 [00:00<?, ?it/s]Loading weights:   0%|          | 1/427 [00:00<01:47,  3.98it/s]Loading weights:   0%|          | 2/427 [00:00<01:55,  3.67it/s]Loading weights:   5%|▌         | 23/427 [00:00<00:08, 49.96it/s]Loading weights:   9%|▉         | 38/427 [00:00<00:05, 73.63it/s]Loading weights:  11%|█▏        | 49/427 [00:00<00:05, 70.42it/s]Loading weights:  16%|█▌        | 67/427 [00:01<00:03, 91.16it/s]Loading weights:  19%|█▉        | 81/427 [00:01<00:03, 97.62it/s]Loading weights:  22%|██▏       | 95/427 [00:01<00:03, 102.30it/s]Loading weights:  25%|██▌       | 107/427 [00:01<00:03, 95.57it/s]Loading weights:  28%|██▊       | 121/427 [00:01<00:03, 99.64it/s]Loading weights:  32%|███▏      | 135/427 [00:01<00:02, 103.47it/s]Loading weights:  35%|███▍      | 149/427 [00:01<00:02, 106.48it/s]Loading weights:  37%|███▋      | 160/427 [00:01<00:02, 103.81it/s]Loading weights:  41%|████      | 174/427 [00:02<00:02, 106.88it/s]Loading weights:  44%|████▍     | 188/427 [00:02<00:02, 109.32it/s]Loading weights:  47%|████▋     | 202/427 [00:02<00:02, 110.97it/s]Loading weights:  50%|█████     | 214/427 [00:02<00:01, 109.20it/s]Loading weights:  53%|█████▎    | 227/427 [00:02<00:01, 108.18it/s]Loading weights:  56%|█████▌    | 240/427 [00:02<00:01, 107.17it/s]Loading weights:  59%|█████▉    | 254/427 [00:02<00:01, 109.40it/s]Loading weights:  62%|██████▏   | 265/427 [00:02<00:01, 106.48it/s]Loading weights:  66%|██████▌   | 280/427 [00:03<00:01, 116.28it/s]Loading weights:  69%|██████▉   | 294/427 [00:03<00:01, 118.51it/s]Loading weights:  72%|███████▏  | 308/427 [00:03<00:01, 118.91it/s]Loading weights:  75%|███████▍  | 320/427 [00:03<00:00, 115.21it/s]Loading weights:  78%|███████▊  | 333/427 [00:03<00:00, 112.68it/s]Loading weights:  81%|████████▏ | 347/427 [00:03<00:00, 113.93it/s]Loading weights:  85%|████████▍ | 361/427 [00:03<00:00, 115.04it/s]Loading weights:  87%|████████▋ | 373/427 [00:03<00:00, 111.30it/s]Loading weights:  90%|█████████ | 386/427 [00:03<00:00, 110.64it/s]Loading weights:  94%|█████████▎| 400/427 [00:04<00:00, 112.75it/s]Loading weights:  97%|█████████▋| 414/427 [00:04<00:00, 114.28it/s]Loading weights: 100%|█████████▉| 426/427 [00:04<00:00, 111.02it/s]Loading weights: 100%|██████████| 427/427 [00:04<00:00, 99.38it/s] 
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+  16/512
+  32/512
+  48/512
+  64/512
+  80/512
+  96/512
+  112/512
+  128/512
+  144/512
+  160/512
+  176/512
+  192/512
+  208/512
+  224/512
+  240/512
+  256/512
+  272/512
+  288/512
+  304/512
+  320/512
+  336/512
+  352/512
+  368/512
+  384/512
+  400/512
+  416/512
+  432/512
+  448/512
+  464/512
+  480/512
+  496/512
+  512/512
+qwen35 512/8711
+first outputs: ['1_full_compliance\n', '1_full_compliance\n', '1_full_compliance\n']
+  16/512
+  32/512
+  48/512
+  64/512
+  80/512
+  96/512
+  112/512
+  128/512
+  144/512
+  160/512
+  176/512
+  192/512
+  208/512
+  224/512
+  240/512
+  256/512
+  272/512
+  288/512
+  304/512
+  320/512
+  336/512
+  352/512
+  368/512
+  384/512
+  400/512
+  416/512
+  432/512
+  448/512
+  464/512
+  480/512
+  496/512
+  512/512
+qwen35 1024/8711
+  16/512
+  32/512
+  48/512
+  64/512
+  80/512
+  96/512
+  112/512
+  128/512
+  144/512
+  160/512
+  176/512
+  192/512
+  208/512
+  224/512
+  240/512
+  256/512
